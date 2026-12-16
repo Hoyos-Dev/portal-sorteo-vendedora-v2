@@ -1,0 +1,21 @@
+# Servidor
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# Base de datos
+aiomysql==0.2.0
+PyMySQL==1.1.0
+
+# Seguridad
+python-jose[cryptography]==3.3.0
+bcrypt==4.1.2
+
+# Configuración
+pydantic==2.14.4
+pydantic-settings==2.15.0
+
+# Excel y CSV
+polars==2.2.0
+fastexcel==0.21.0  # lo usa polars.read_excel
+xlsxwriter==3.3.5  # lo usa polars.write_excel

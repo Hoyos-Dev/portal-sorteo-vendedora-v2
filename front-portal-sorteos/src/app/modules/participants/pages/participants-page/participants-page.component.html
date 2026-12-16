@@ -1,0 +1,19 @@
+<app-pagina [modulo]="modulo" [cargando]="cargando()" (actualizar)="recargar()">
+  <div accionPagina class="flex flex-wrap gap-2">
+    <a pButton [outlined]="true" href="assets/plantillas/plantilla-participantes.xlsx" download>
+      <i class="pi pi-download"></i>
+      <span class="font-medium">Descargar plantilla</span>
+    </a>
+    <p-button label="Nueva base" icon="pi pi-plus" (onClick)="formularioAbierto.set(true)" />
+  </div>
+  <app-base-list [bases]="bases()" [cargando]="cargando()" (verParticipantes)="verParticipantes($event)" (eliminar)="eliminar($event)" />
+</app-pagina>
+
+<app-base-form [guardando]="guardando()" [(abierto)]="formularioAbierto" (crear)="crear($event)" />
+
+<app-base-participants
+  [base]="baseAbierta()"
+  [participantes]="participantes()"
+  [cargando]="cargandoParticipantes()"
+  (cerrar)="baseAbierta.set(null)"
+/>

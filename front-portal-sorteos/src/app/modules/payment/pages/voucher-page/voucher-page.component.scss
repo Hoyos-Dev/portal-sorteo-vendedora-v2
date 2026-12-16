@@ -1,0 +1,278 @@
+/* Único SCSS fuera de view-game: el comprobante necesita reglas de impresión (58 mm). */
+
+:host {
+  display: block;
+  line-height: 1.6;
+}
+
+.voucher-container {
+  width: 100%;
+  min-height: 100vh;
+  background: white;
+  padding: 40px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.loading,
+.error-message {
+  text-align: center;
+  padding: 40px;
+  font-size: 16px;
+}
+
+.error-message {
+  color: #d32f2f;
+}
+
+.voucher {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.empresa {
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+  color: #000;
+}
+
+.direccion {
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 15px;
+  color: #000;
+}
+
+.fecha-hora {
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 20px;
+  color: #000;
+}
+
+.espacio {
+  height: 20px;
+}
+
+.titulo {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  color: #000;
+}
+
+.linea-divisoria {
+  width: 100%;
+  height: 2px;
+  background: #000;
+  margin-bottom: 20px;
+}
+
+.label {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 5px;
+}
+
+.valor {
+  font-size: 20px;
+  color: #000;
+  margin-bottom: 15px;
+}
+
+.tabla-sorteo-premio {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  
+  thead {
+    tr {
+      th {
+        font-size: 18px;
+        font-weight: 700;
+        text-align: left;
+        padding: 10px;
+        border-bottom: 2px solid #000;
+        color: #000;
+      }
+    }
+  }
+  
+  tbody {
+    tr {
+      td {
+        font-size: 18px;
+        padding: 10px;
+        color: #000;
+        border-bottom: 1px solid #ccc;
+      }
+    }
+  }
+}
+
+.espacio-firma {
+  height: 100px;
+}
+
+.firma-section {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.firma-line {
+  width: 300px;
+  height: 1px;
+  border-bottom: 2px solid #000;
+  margin: 0 auto 10px;
+}
+
+.firma-label {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  text-transform: uppercase;
+  color: #000;
+}
+
+/* Estilos para impresión - Impresoras térmicas EPSON UB-U03II (58mm) */
+@media print {
+  /* Configuración para impresoras térmicas */
+  @page {
+    margin: 0;
+    size: auto; /* Se ajusta al tamaño del papel configurado en el driver */
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .voucher-container {
+    width: 100%;
+    max-width: 58mm; /* EPSON UB-U03II - Ancho 58mm */
+    padding: 3mm;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .loading,
+  .error-message {
+    display: none !important;
+  }
+
+  .voucher {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    page-break-after: avoid;
+    page-break-inside: avoid;
+  }
+
+  .empresa {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .direccion {
+    font-size: 11px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .fecha-hora {
+    font-size: 10px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .espacio {
+    height: 6px;
+  }
+
+  .titulo {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .linea-divisoria {
+    width: 100%;
+    height: 1px;
+    background: #000;
+    margin-bottom: 6px;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .valor {
+    font-size: 12px;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .tabla-sorteo-premio {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    
+    thead {
+      tr {
+        th {
+          font-size: 10px;
+          font-weight: 700;
+          text-align: left;
+          padding: 4px 2px;
+          border-bottom: 1px solid #000;
+        }
+      }
+    }
+    
+    tbody {
+      tr {
+        td {
+          font-size: 11px;
+          padding: 4px 2px;
+          word-break: break-word;
+          border-bottom: 1px solid #ccc;
+        }
+      }
+    }
+  }
+
+  .espacio-firma {
+    height: 40px;
+  }
+
+  .firma-section {
+    text-align: center;
+    margin-top: 15px;
+  }
+
+  .firma-line {
+    width: 100%;
+    max-width: 120px;
+    height: 1px;
+    border-bottom: 2px solid #000;
+    margin: 0 auto 4px;
+  }
+
+  .firma-label {
+    font-size: 10px;
+    font-weight: 600;
+    margin: 0;
+    text-transform: uppercase;
+  }
+}

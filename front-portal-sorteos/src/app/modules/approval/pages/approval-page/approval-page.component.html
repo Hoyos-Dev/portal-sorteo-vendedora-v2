@@ -1,0 +1,53 @@
+<app-pagina [modulo]="modulo" [cargando]="panel.cargando()" (actualizar)="panel.recargar()">
+  <app-panel-ganadores
+    #panel
+    descripcion="Premios monetarios y físicos. Los bonos no salen aquí: quedan pagados solos"
+    estadoInicial="en_proceso"
+    tituloPasos="Aprobar premio"
+    ayudaPasos="Busque al ganador y apruebe su premio"
+    [pasos]="pasos"
+    [accion]="accion"
+    [puedeGestionar]="pendiente"
+    (gestionar)="abrir($event)"
+  />
+</app-pagina>
+
+<p-dialog
+  header="Aprobar premio"
+  [visible]="ganador() !== null"
+  (visibleChange)="ganador.set(null)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!aprobando()"
+  [style]="{ width: '34rem', maxWidth: '94vw' }"
+>
+  @if (ganador(); as g) {
+    <div class="flex flex-col gap-5">
+      <app-datos-ganador [ganador]="g" />
+      @if (esMonetario()) {
+        <app-campo
+          label="Valor a pagar"
+          para="valor"
+          [ayuda]="valorFijo() ? 'Es el valor del premio sorteado' : 'Digite el valor del premio'"
+        >
+          <p-inputnumber inputId="valor" prefix="$ " locale="es-CO" [min]="0" [readonly]="valorFijo()" [fluid]="true" [(ngModel)]="valor" />
+        </app-campo>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    @if (ganador(); as g) {
+      <p-button class="flex-1" styleClass="w-full" label="Cerrar" [outlined]="true" [disabled]="aprobando()" (onClick)="ganador.set(null)" />
+      <p-button
+        class="flex-1"
+        styleClass="w-full border-green-700 bg-green-700 text-white hover:border-green-800 hover:bg-green-800"
+        label="Aprobar"
+        icon="pi pi-check"
+        [loading]="aprobando()"
+        (onClick)="aprobar(g)"
+      />
+    }
+  </ng-template>
+</p-dialog>

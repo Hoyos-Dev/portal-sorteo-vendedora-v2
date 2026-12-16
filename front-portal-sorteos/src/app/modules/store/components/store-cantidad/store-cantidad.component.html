@@ -1,0 +1,89 @@
+<p-dialog
+  [visible]="premio() !== null"
+  (visibleChange)="cerrar.emit()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!guardando()"
+  [style]="{ width: '32rem', maxWidth: '94vw', borderRadius: '1.5rem' }"
+>
+  <ng-template #header>
+    <div class="min-w-0">
+      <p class="text-2xl font-semibold text-gray-900 wrap-break-word">{{ premio()?.nombre_premio | premio }}</p>
+      <p class="text-sm text-gray-600">Tiene {{ uso().total | number }} en total, repartidos así:</p>
+    </div>
+  </ng-template>
+
+  @if (premio(); as p) {
+    <form id="form-cantidad" class="flex flex-col gap-5" (ngSubmit)="enviar(p)">
+      <dl class="grid grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-green-100 px-4 py-3">
+          <dt class="text-sm font-semibold text-gray-900">Puede sortear</dt>
+          <dd class="text-3xl font-bold text-gray-900">{{ libres() | number }}</dd>
+          <dd class="text-xs text-gray-700">Libres</dd>
+        </div>
+        <div class="rounded-2xl bg-yellow-100 px-4 py-3">
+          <dt class="text-sm font-semibold text-gray-900">Apartados</dt>
+          <dd class="text-3xl font-bold text-gray-900">{{ uso().apartados | number }}</dd>
+          <dd class="text-xs text-gray-700">En sorteos, sin ganador aún</dd>
+        </div>
+        <div class="rounded-2xl bg-pink-100 px-4 py-3">
+          <dt class="text-sm font-semibold text-gray-900">Ya ganados</dt>
+          <dd class="text-3xl font-bold text-gray-900">{{ uso().ganados | number }}</dd>
+          <dd class="text-xs text-gray-700">Con ganador</dd>
+        </div>
+      </dl>
+
+      <div>
+        <p-selectbutton
+          [options]="operaciones()"
+          optionLabel="label"
+          optionValue="value"
+          optionDisabled="disabled"
+          ariaLabel="Operación"
+          name="operacion"
+          [allowEmpty]="false"
+          [ngModel]="operacion()"
+          (ngModelChange)="operacion.set($event)"
+        />
+        @if (!libres()) {
+          <p class="mt-2 text-sm text-gray-600">No hay libres para quitar. Los apartados se liberan bajando el máximo del sorteo.</p>
+        }
+      </div>
+
+      <app-campo
+        label="¿Cuántas unidades?"
+        para="unidades"
+        [requerido]="true"
+        [error]="excedido() && 'Solo puede quitar ' + libres()"
+      >
+        <!-- onInput: el valor cambia mientras se escribe, sin salir del campo -->
+        <p-inputnumber
+          inputId="unidades"
+          name="unidades"
+          locale="es-CO"
+          [min]="0"
+          [max]="maximo"
+          [showButtons]="true"
+          [fluid]="true"
+          [ngModel]="unidades()"
+          (onInput)="unidades.set(aNumero($event.value))"
+        />
+      </app-campo>
+
+      @if (valido()) {
+        <p class="rounded-2xl bg-sky-100 px-4 py-3 text-sm text-gray-900" aria-live="polite">
+          Al guardar podrá sortear <strong>{{ libres() + ajuste() | number }}</strong> y tendrá
+          <strong>{{ (uso().total ?? 0) + ajuste() | number }}</strong> en total.
+        </p>
+      }
+    </form>
+  }
+
+  <ng-template #footer>
+    <p-button class="flex-1" styleClass="w-full" label="Cerrar" [outlined]="true" [disabled]="guardando()" (onClick)="cerrar.emit()" />
+    <button pButton type="submit" form="form-cantidad" class="flex-1 justify-center" [disabled]="!valido() || guardando()">
+      <span class="font-medium">{{ guardando() ? 'Guardando...' : 'Guardar' }}</span>
+    </button>
+  </ng-template>
+</p-dialog>

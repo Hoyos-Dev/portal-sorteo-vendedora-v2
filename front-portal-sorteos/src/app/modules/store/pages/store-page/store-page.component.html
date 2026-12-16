@@ -1,0 +1,9 @@
+<app-pagina [modulo]="modulo" [cargando]="cargando()" (actualizar)="recargar()">
+  <p-button accionPagina label="Nuevo premio" icon="pi pi-plus" (onClick)="formularioAbierto.set(true)" />
+  <app-stats [stats]="stats()" />
+  <app-store-list [premios]="premios()" [cargando]="cargando()" [actualizar]="cargar" (editar)="edicion.set($event)" (eliminar)="eliminar($event)" />
+</app-pagina>
+
+<app-store-form [guardando]="guardando()" [(abierto)]="formularioAbierto" (crear)="crear($event)" />
+
+<app-store-cantidad [premio]="edicion()" [guardando]="ajustando()" (cerrar)="edicion.set(null)" (ajustar)="ajustar($event)" />

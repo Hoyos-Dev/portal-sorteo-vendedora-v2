@@ -1,0 +1,92 @@
+/* ============================================================
+   Hoja global SOLO para lo que no se puede hacer con clases
+   Tailwind en el template. Nada de estilos de pantallas aquí.
+   ============================================================ */
+
+html,
+body {
+  height: 100%;
+  font-family: 'Poppins', sans-serif;
+  background-color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fondo claro de regalos y boletas. Solo en el login y el inicio; los módulos van en blanco */
+.fondo-portal {
+  /* Capa blanca pareja sobre la imagen: subir el 65% la aclara más */
+  background:
+    linear-gradient(rgb(255 255 255 / 65%) 0 0) fixed,
+    #ffffff url('/assets/images/images-portal/fondo-portal.jpg') center / cover fixed;
+}
+
+/* Los componentes de PrimeNG usan la misma letra del portal */
+.p-component {
+  font-family: inherit;
+}
+
+/* Anula el fondo de autofill que inyecta el navegador */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1f2937 !important;
+}
+
+/* Todas las tablas del portal van centradas */
+.p-datatable-thead > tr > th,
+.p-datatable-tbody > tr > td {
+  text-align: center;
+}
+
+/* p-tag: nunca partir texto en dos líneas */
+.p-tag {
+  white-space: nowrap;
+}
+
+/*
+ * Escala del 80% en pantallas de laptop.
+ * No aplica en la vista del juego: allá los tamaños son los originales.
+ */
+@media (min-width: 1024px) and (max-width: 1536px) {
+  html:not(:has(app-view-game)) {
+    font-size: 80%;
+  }
+}
+
+/*
+ * VISTA DEL JUEGO: conserva la apariencia de siempre.
+ * Tailwind reinicia los estilos del navegador; aquí se devuelven para view-game.
+ * Con :where() no pesan nada, así que el SCSS de view-game siempre gana.
+ */
+:where(app-view-game) {
+  line-height: 1.6;
+  color: #333333;
+  -webkit-font-smoothing: auto;
+  --mat-progress-spinner-active-indicator-color: #3f51b5;
+}
+
+:where(app-view-game) h2 {
+  margin-bottom: 1rem;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+:where(app-view-game) p {
+  margin-bottom: 1rem;
+}
+
+:where(app-view-game) :where(input) {
+  font: revert;
+  letter-spacing: revert;
+  color: revert;
+  border: revert;
+  border-radius: revert;
+  background-color: revert;
+  opacity: revert;
+}
+
+/* Todas las letras ocupan lo mismo: si no, el nombre se abre y se cierra mientras cambian al azar */
+app-view-game .letra {
+  flex: none;
+  width: 0.85em;
+}

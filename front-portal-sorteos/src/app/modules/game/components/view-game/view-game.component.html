@@ -1,0 +1,106 @@
+<!-- El fondo lo elige el CSS según la forma de la pantalla (ver .jugar-bg en el scss) -->
+<div class="jugar-bg">
+  <!-- Audio para el sorteo (ruleta) -->
+  <audio #audioElement [src]="audioPath" preload="auto"></audio>
+  
+  <!-- Audio para cuando aparece el ganador (aplausos/grito) -->
+  <audio #audioGanadorElement [src]="audioGanadorPath" preload="auto"></audio>
+  
+  <!-- Loader -->
+  <div *ngIf="isLoading" class="loading-screen">
+    <mat-spinner diameter="60" style="margin: 0 auto;"></mat-spinner>
+  </div>
+
+  <!-- Contenedor principal de la vista de juego -->
+  <div *ngIf="!isLoading" class="game-view">
+    
+    <!-- Ganadores animando - Cuadros grandes centrales -->
+    <!-- Con la lista de pendientes (L) abierta se esconden; al cerrarla vuelven tal cual -->
+    <div *ngIf="mostrandoGanadores && !listaPendientesAbierta" class="animacion-container">
+      
+      <!-- Un solo ganador -->
+      <div *ngIf="esUnSoloGanador" class="cuadro-blanco" [class.por-borrar]="ganadorPorBorrar !== null">
+        <div class="participante-info">
+          <h2 #nombreGanador class="participante-nombre" [innerHTML]="nombresAnimadosHTML[0]"></h2>
+          <p *ngIf="esSorteoPorDigitos && ganadoresAnimando[0]" class="digitos-label" style="margin-top: 8px; font-size: 1.2rem; color: #666;">
+            Últimos 3 dígitos de la cédula
+          </p>
+        </div>
+      </div>
+
+      <!-- Múltiples ganadores -->
+      <div *ngIf="sonMultiplesGanadores" class="contenedor-multiples-cuadros">
+        <div *ngFor="let ganador of ganadoresAnimando; let i = index" class="cuadro-blanco-multiple"
+          [class.seleccionado]="ganadorSeleccionado !== null && ganador.ganador_id === ganadorSeleccionado"
+          [class.por-borrar]="ganadorPorBorrar !== null && ganador.ganador_id === ganadorPorBorrar">
+          <div class="participante-info">
+            <h2 #nombreGanador class="participante-nombre" [innerHTML]="nombresAnimadosHTML[i]"></h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensaje solo cuando el sorteo está finalizado -->
+    <div *ngIf="!mostrandoGanadores && !puedeJugar" class="empty-message">
+      <!-- <p class="finalizado">SORTEO FINALIZADO - ESC PARA SALIR</p> -->
+    </div>
+  </div>
+
+  <!-- Lo de las esquinas se oculta con la tecla O y se vuelve a ver con la V -->
+  <!-- Tipo de sorteo: A = aleatorio, M = manual espontáneo. Cambia con las teclas A y M -->
+  <div *ngIf="sorteo && !infoOculta && !listaPendientesAbierta" class="tipo-sorteo">{{ esSorteoManualEspontaneo ? 'M' : 'A' }}</div>
+
+  <!-- Nombre del sorteo actual -->
+  <div *ngIf="sorteo && !infoOculta && !listaPendientesAbierta" class="nombre-sorteo">{{ sorteo.nombre_sorteo }}</div>
+
+  <!-- Contador de ganadores -->
+  <div *ngIf="sorteo && !infoOculta && !listaPendientesAbierta" class="contador-ganadores">
+    Ganadores: {{ ganadoresRevelados }}<ng-container *ngIf="sorteo.maximo_ganadores"> de {{ sorteo.maximo_ganadores }}</ng-container>
+  </div>
+
+  <!-- Tecla L: los que faltan por aprobar o pagar, de todos los sorteos, como los créditos de una película -->
+  <div *ngIf="listaPendientesAbierta" class="creditos">
+    <header class="creditos-encabezado">
+      <p class="creditos-etiqueta">Pendientes por recibir su premio</p>
+      <h2 class="creditos-premio">Ganadores</h2>
+    </header>
+
+    <div class="creditos-fila creditos-cabecera" *ngIf="!cargandoPendientes && pendientes.length">
+      <span>Documento</span>
+      <span>Nombre</span>
+      <span>Premio</span>
+    </div>
+
+    <div #creditosVentana class="creditos-ventana" (wheel)="onRuedaCreditos()">
+      <p *ngIf="cargandoPendientes" class="creditos-mensaje">Cargando...</p>
+      <p *ngIf="!cargandoPendientes && !pendientes.length" class="creditos-mensaje">
+        Todos los ganadores ya recibieron su premio.
+      </p>
+      <div *ngIf="!cargandoPendientes && pendientes.length" class="creditos-pista">
+        <div *ngFor="let ganador of pendientes" class="creditos-fila">
+          <span>{{ ganador.cedula }}</span>
+          <span>{{ ganador.nombre_completo }}</span>
+          <span>{{ premio(ganador.premio_a_sortear) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cambio de sorteo: invisible hasta pasar el mouse. Escribir el número y Enter -->
+  <div class="selector-sorteo"
+    (mouseenter)="inputSorteo.focus({ preventScroll: true })"
+    (mouseleave)="ocultarSelector(inputSorteo)">
+    <input #inputSorteo type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder=" "
+      aria-label="Número de sorteo, o A para la vista manager"
+      (keydown)="onTeclaSelector($event, inputSorteo)">
+  </div>
+
+  <!-- Modal de edición rápida -->
+  <app-edit-sorteo-modal
+    [mostrar]="mostrarModalEdicion"
+    [sorteo]="sorteo"
+    (closeModal)="cerrarModalEdicion()"
+    (sorteoActualizado)="onSorteoActualizado($event)">
+  </app-edit-sorteo-modal>
+</div>
+

@@ -1,0 +1,58 @@
+<app-panel-formulario
+  titulo="Nuevo premio"
+  descripcion="Queda disponible para usarlo en los sorteos"
+  formId="form-premio"
+  textoGuardar="Guardar premio"
+  [guardando]="guardando()"
+  [(abierto)]="abierto"
+>
+  <form id="form-premio" [formGroup]="form" (ngSubmit)="enviar()" class="flex flex-col gap-4">
+    <app-campo label="Tipo de premio" para="tipo" [requerido]="true">
+      <p-select
+        inputId="tipo"
+        [options]="tipos"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+        formControlName="tipo_premio"
+      />
+    </app-campo>
+
+    @if (form.controls.valor.enabled) {
+      <app-campo
+        label="Valor del premio"
+        para="valor"
+        [requerido]="true"
+        [error]="form.controls.valor.touched && form.controls.valor.invalid && 'Digite el valor'"
+      >
+        <p-inputnumber
+          inputId="valor"
+          formControlName="valor"
+          prefix="$ "
+          locale="es-CO"
+          [min]="0"
+          placeholder="Ejemplo: $ 100.000"
+          [fluid]="true"
+        />
+      </app-campo>
+    } @else {
+      <app-campo
+        label="Nombre del premio"
+        para="nombre"
+        [requerido]="true"
+        [error]="form.controls.nombre.touched && form.controls.nombre.invalid && 'Escriba el nombre'"
+      >
+        <input pInputText id="nombre" autocomplete="off" formControlName="nombre" />
+      </app-campo>
+    }
+
+    <app-campo label="Descripción" para="descripcion" ayuda="Opcional">
+      <input pInputText id="descripcion" autocomplete="off" formControlName="descripcion" />
+    </app-campo>
+
+    <app-campo label="Cantidad" para="cantidad" [requerido]="true" [error]="form.controls.cantidad.invalid && 'Debe ser 1 o más'">
+      <p-inputnumber inputId="cantidad" formControlName="cantidad" [min]="1" [showButtons]="true" [fluid]="true" />
+    </app-campo>
+  </form>
+</app-panel-formulario>

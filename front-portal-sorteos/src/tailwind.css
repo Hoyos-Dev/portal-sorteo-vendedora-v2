@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+
+/* @theme debe ir después de todos los @import */
+@theme {
+  --color-gane-blue: var(--p-primary-color);
+  --color-gane-blue-soft: var(--p-primary-50);
+  --color-gane-blue-border: var(--p-primary-200);
+  --color-gane-border: #e5e7eb;
+  --color-gane-yellow: #ffcb05;
+
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  /* Solo la frase del inicio. Tiene un único grosor: usar con font-normal */
+  --font-cartel: 'Lilita One', 'Poppins', ui-sans-serif, sans-serif;
+}

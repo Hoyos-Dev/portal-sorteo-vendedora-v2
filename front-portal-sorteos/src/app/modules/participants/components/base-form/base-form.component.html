@@ -1,0 +1,48 @@
+<app-panel-formulario
+  titulo="Nueva base"
+  descripcion="Cargue los participantes desde un archivo"
+  formId="form-base"
+  textoGuardar="Crear base"
+  [guardando]="guardando()"
+  [(abierto)]="abierto"
+>
+  <form id="form-base" [formGroup]="form" (ngSubmit)="enviar()" class="flex flex-col gap-4">
+    <app-campo
+      label="Nombre de la base"
+      para="nombre_base"
+      [requerido]="true"
+      [error]="form.controls.nombre_base.touched && form.controls.nombre_base.invalid && 'Escriba al menos 3 letras'"
+    >
+      <input pInputText id="nombre_base" autocomplete="off" placeholder="Ejemplo: Sorteo motos 2026" formControlName="nombre_base" />
+    </app-campo>
+
+    <app-campo label="Descripción" para="descripcion" ayuda="Opcional">
+      <textarea pTextarea id="descripcion" rows="2" [autoResize]="true" formControlName="descripcion"></textarea>
+    </app-campo>
+
+    <app-campo
+      label="Archivo de participantes"
+      para="archivo"
+      [requerido]="true"
+      ayuda="Use la plantilla o un Excel o CSV con las columnas documento y nombre"
+      [error]="errorArchivo()"
+    >
+      <input #control id="archivo" type="file" accept=".xlsx,.xls,.csv" class="sr-only" (change)="elegirArchivo(control)" />
+      <button
+        type="button"
+        class="flex items-center gap-3 w-full px-4 py-5 border border-dashed border-gane-blue-border rounded-lg bg-gane-blue-soft text-left cursor-pointer hover:border-primary"
+        (click)="control.click()"
+      >
+        <i class="pi text-2xl text-primary" [class]="archivo() ? 'pi-file-check' : 'pi-upload'"></i>
+        <span class="min-w-0 text-sm">
+          <span class="block truncate font-semibold text-gray-800">{{ archivo()?.name ?? 'Seleccionar archivo' }}</span>
+          <span class="text-gray-500">{{ archivo() ? 'Clic para cambiarlo' : '.xlsx, .xls o .csv' }}</span>
+        </span>
+      </button>
+      <a pButton [outlined]="true" class="justify-center" href="assets/plantillas/plantilla-participantes.xlsx" download>
+        <i class="pi pi-download"></i>
+        <span class="font-medium">Descargar plantilla</span>
+      </a>
+    </app-campo>
+  </form>
+</app-panel-formulario>

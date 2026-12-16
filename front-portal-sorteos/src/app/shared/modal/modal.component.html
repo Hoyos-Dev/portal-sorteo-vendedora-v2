@@ -1,0 +1,58 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="modalService.close()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [pt]="{ header: { class: 'pb-0' } }"
+  [style]="{ width: data()?.secundaria ? '33rem' : '28rem', maxWidth: '94vw', borderRadius: '1.5rem' }"
+>
+  <!-- El título visible va en el cuerpo; aquí queda para los lectores de pantalla -->
+  <ng-template #header>
+    <span class="flex-1"><span class="sr-only">{{ data()?.title }}</span></span>
+  </ng-template>
+
+  @if (data(); as aviso) {
+    <div class="flex flex-col items-center gap-3 text-center">
+      <span class="flex items-center justify-center size-12 rounded-full" [class]="estilo().circulo">
+        <i class="pi text-xl" [class]="estilo().icono"></i>
+      </span>
+
+      <div class="w-full">
+        <h2 class="text-2xl font-semibold text-gray-900 wrap-break-word" aria-hidden="true">{{ aviso.title }}</h2>
+        @if (aviso.message) {
+          <p class="mt-1 text-sm text-gray-600 leading-snug whitespace-pre-line" [class.text-left]="aviso.message.includes('•')">{{ aviso.message }}</p>
+        }
+      </div>
+
+      @if (aviso.resumen; as resumen) {
+        <div class="flex flex-col gap-3 w-full">
+          <div class="rounded-2xl bg-gane-yellow px-4 py-4 text-blue-950">
+            <p class="text-5xl font-bold">{{ resumen.total.valor | number }}</p>
+            <p class="mt-1 text-sm font-medium">{{ resumen.total.label }}</p>
+          </div>
+          <dl class="grid grid-cols-2 gap-3">
+            @for (cifra of resumen.detalle; track cifra.label) {
+              <div class="flex flex-col-reverse rounded-2xl px-4 py-3" [class]="colores[cifra.color].suave">
+                <dt class="text-sm text-gray-700">{{ cifra.label }}</dt>
+                <dd class="text-2xl font-bold text-gray-900">{{ cifra.valor | number }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <div class="flex gap-3 w-full">
+      @if (data()?.secundaria; as secundaria) {
+        <p-button class="flex-1" styleClass="w-full whitespace-nowrap" [label]="secundaria.texto" [outlined]="true" (onClick)="modalService.secundaria()" />
+      } @else if (data()?.type === 'confirm') {
+        <p-button class="flex-1" styleClass="w-full whitespace-nowrap" label="Cancelar" [outlined]="true" (onClick)="modalService.close()" />
+      }
+      <p-button class="flex-1" styleClass="w-full whitespace-nowrap" [label]="data()?.confirmText ?? 'Aceptar'" (onClick)="modalService.confirm()" />
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,46 @@
+<app-card titulo="Bases de participantes" descripcion="Se pueden elegir al crear un sorteo">
+  <p-table appTabla [value]="bases()" dataKey="base_id" [tableStyle]="{ 'min-width': '42rem' }">
+    <ng-template #header>
+      <tr>
+        <th>Base</th>
+        <th>Descripción</th>
+        <th>Participantes</th>
+        <th>Creada</th>
+        <th class="w-36"><span class="sr-only">Acciones</span></th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-base>
+      <tr>
+        <td class="font-semibold text-gray-800">{{ base.nombre_base }}</td>
+        <td>{{ base.descripcion || '-' }}</td>
+        <td>{{ base.total_participantes | number }}</td>
+        <td class="whitespace-nowrap">{{ base.fecha_creacion | fecha }}</td>
+        <td>
+          <div class="flex justify-center gap-1">
+            <p-button label="Ver" [text]="true" (onClick)="verParticipantes.emit(base)" />
+            <p-button
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              pTooltip="Eliminar base"
+              tooltipPosition="left"
+              ariaLabel="Eliminar base"
+              (onClick)="eliminar.emit(base)"
+            />
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5">
+          @if (cargando()) {
+            <p-skeleton height="8rem" />
+          } @else {
+            <app-vacio mensaje="No hay bases. Cree la primera con Nueva base." />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-card>

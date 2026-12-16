@@ -1,0 +1,165 @@
+<p-button label="Guía de juego" icon="pi pi-book" [outlined]="true" styleClass="bg-white hover:bg-blue-50" (onClick)="abierta.set(true)" />
+
+<ng-template #tecla let-texto>
+  <kbd
+    class="inline-flex items-center justify-center min-w-11 h-11 px-3 bg-white border border-b-4 border-gane-blue-border rounded-md font-sans text-sm font-semibold text-primary"
+    >{{ texto }}</kbd
+  >
+</ng-template>
+
+<ng-template #filaComando let-comando>
+  <div class="flex items-center gap-4">
+    <div class="flex justify-center gap-1.5 shrink-0 w-28">
+      @for (texto of comando.teclas; track $index) {
+        <ng-container *ngTemplateOutlet="tecla; context: { $implicit: texto }" />
+      }
+    </div>
+    <div>
+      <p class="font-semibold text-gray-900">{{ comando.titulo }}</p>
+      <p class="text-sm text-gray-600">{{ comando.detalle }}</p>
+    </div>
+  </div>
+</ng-template>
+
+<p-dialog
+  header="Guía de juego"
+  [(visible)]="abierta"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [style]="{ width: '58rem', maxWidth: '94vw' }"
+>
+  <p-tabs value="teclas">
+    <p-tablist>
+      <p-tab value="teclas"><i class="pi pi-th-large mr-2"></i>Teclas</p-tab>
+      <p-tab value="reglas"><i class="pi pi-list-check mr-2"></i>Reglas del juego</p-tab>
+    </p-tablist>
+    <p-tabpanels class="!px-0 !pb-0">
+      <p-tabpanel value="teclas">
+        <div class="flex flex-col gap-7">
+          <section>
+            <h3 class="mb-3 text-base font-bold text-gray-900">¿Qué va a jugar?</h3>
+            <div class="grid gap-3 sm:grid-cols-3">
+              @for (opcion of modos; track opcion.nombre) {
+                <button
+                  type="button"
+                  class="flex items-center justify-center gap-2 px-3 py-3 border rounded-lg font-semibold cursor-pointer"
+                  [class]="
+                    opcion === modo() ? 'bg-primary border-primary text-white' : 'border-gane-border text-gray-700 hover:border-primary'
+                  "
+                  [attr.aria-pressed]="opcion === modo()"
+                  (click)="modo.set(opcion)"
+                >
+                  <i class="pi" [class]="opcion.icono"></i>
+                  {{ opcion.nombre }}
+                </button>
+              }
+            </div>
+            <div class="flex flex-col gap-4 mt-3 p-5 rounded-lg bg-gane-blue-soft">
+              <p class="text-sm font-medium text-gray-800">{{ modo().resumen }}</p>
+              @for (comando of modo().comandos; track comando.titulo) {
+                <ng-container *ngTemplateOutlet="filaComando; context: { $implicit: comando }" />
+              }
+            </div>
+          </section>
+
+          <section>
+            <h3 class="mb-3 text-base font-bold text-gray-900">En todos los sorteos</h3>
+            <div class="grid gap-4 sm:grid-cols-2">
+              @for (comando of comandosGenerales; track comando.titulo) {
+                <ng-container *ngTemplateOutlet="filaComando; context: { $implicit: comando }" />
+              }
+            </div>
+          </section>
+
+          <section>
+            <h3 class="mb-3 text-base font-bold text-gray-900">Si el ganador no está</h3>
+            <ol class="grid gap-4 sm:grid-cols-3">
+              @for (paso of pasosBorrar; track paso.titulo) {
+                <li class="p-4 border border-gane-border rounded-lg">
+                  <!-- Dibujo de los nombres en pantalla en cada paso -->
+                  <div class="flex flex-col items-center justify-center gap-2 h-20 mb-3 rounded-md bg-primary" aria-hidden="true">
+                    <span class="w-2/3 h-3 rounded-xs bg-white"></span>
+                    @if ($index < 2) {
+                      <span class="w-2/3 h-3 rounded-xs bg-white outline-3 outline-amber-400" [class.opacity-40]="$index === 1"></span>
+                    }
+                    <span class="w-2/3 h-3 rounded-xs bg-white"></span>
+                  </div>
+                  <p class="font-semibold text-gray-900">{{ $index + 1 }}. {{ paso.titulo }}</p>
+                  <p class="text-sm text-gray-600">{{ paso.detalle }}</p>
+                </li>
+              }
+            </ol>
+            <ul class="mt-3 pl-5 list-disc text-sm text-gray-600">
+              @for (nota of notasBorrar; track nota) {
+                <li>{{ nota }}</li>
+              }
+            </ul>
+          </section>
+
+          <section>
+            <h3 class="mb-3 text-base font-bold text-gray-900">Cambiar de sorteo sin salir</h3>
+            <div class="flex items-center gap-5">
+              <div class="relative shrink-0 w-36 h-20 rounded-md bg-primary" aria-hidden="true">
+                <span class="absolute right-2 bottom-2 px-3 border-2 border-amber-400 rounded-sm bg-white text-sm font-bold text-primary"
+                  >2</span
+                >
+              </div>
+              <p class="text-sm text-gray-600">
+                Lleve el mouse a la esquina <strong>inferior derecha</strong> de la pantalla del juego, escriba el
+                <strong>número en el evento</strong> y presione <strong>ENTER</strong>. Ese número se asigna al crear o editar el sorteo.
+              </p>
+            </div>
+          </section>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="reglas">
+        <div class="flex flex-col gap-7">
+          @for (grupo of gruposReglas; track grupo.titulo) {
+            <section>
+              <h3 class="flex items-center gap-2 mb-3 text-base font-bold text-gray-900">
+                <i class="pi text-primary" [class]="grupo.icono"></i>
+                {{ grupo.titulo }}
+              </h3>
+              <div class="border border-gane-border rounded-lg divide-y divide-gane-border">
+                @for (regla of grupo.reglas; track regla.pregunta) {
+                  <details class="group">
+                    <summary
+                      class="flex items-center justify-between gap-3 px-4 py-3 font-medium text-gray-800 cursor-pointer hover:bg-gray-50"
+                    >
+                      {{ regla.pregunta }}
+                      <i class="pi pi-chevron-down text-sm text-gray-500 group-open:rotate-180"></i>
+                    </summary>
+                    <p class="px-4 pb-4 text-sm text-gray-600">{{ regla.respuesta }}</p>
+                  </details>
+                }
+              </div>
+            </section>
+          }
+
+          <section>
+            <h3 class="flex items-center gap-2 mb-3 text-base font-bold text-gray-900">
+              <i class="pi pi-trophy text-primary"></i>
+              Qué sigue después de ganar
+            </h3>
+            <div class="grid gap-4 sm:grid-cols-3">
+              @for (premio of pasosPremio; track premio.nombre) {
+                <div class="p-4 border border-gane-border rounded-lg">
+                  <p class="flex items-center gap-2 font-semibold text-gray-900">
+                    <i class="pi text-primary" [class]="premio.icono"></i>
+                    {{ premio.nombre }}
+                  </p>
+                  <p class="my-2 text-sm font-semibold text-primary">{{ premio.pasos }}</p>
+                  <p class="text-sm text-gray-600">{{ premio.detalle }}</p>
+                </div>
+              }
+            </div>
+            <p class="mt-3 text-sm text-gray-500">Cuenta el tipo con el que se creó el premio en el inventario, no su nombre.</p>
+          </section>
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</p-dialog>

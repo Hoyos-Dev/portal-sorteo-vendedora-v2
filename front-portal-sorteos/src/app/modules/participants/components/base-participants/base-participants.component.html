@@ -1,0 +1,46 @@
+<p-dialog
+  [visible]="base() !== null"
+  (visibleChange)="cerrar.emit()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [style]="{ width: '52rem', maxWidth: '94vw' }"
+>
+  <ng-template #header>
+    <div>
+      <p class="text-lg font-bold text-gray-900">{{ base()?.nombre_base }}</p>
+      <p class="text-sm text-gray-500">{{ filtrados().length | number }} participantes</p>
+    </div>
+  </ng-template>
+
+  @if (cargando()) {
+    <p-skeleton height="16rem" />
+  } @else {
+    <app-buscador class="mb-4" ayuda="Buscar por nombre o cédula" [(texto)]="filtro" />
+
+    <p-table appTabla [value]="filtrados()">
+      <ng-template #header>
+        <tr>
+          <th class="w-16">#</th>
+          <th>Documento</th>
+          <th>Nombre completo</th>
+          <th>Fecha de asignación</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-participante let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td class="font-semibold text-gray-800">{{ participante.cedula }}</td>
+          <td>{{ participante.nombre_completo }}</td>
+          <td>{{ participante.fecha_asignacion | fecha }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="4"><app-vacio mensaje="No hay participantes para mostrar." /></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</p-dialog>

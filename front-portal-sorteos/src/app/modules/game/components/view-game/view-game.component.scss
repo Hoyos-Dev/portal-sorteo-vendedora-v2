@@ -1,0 +1,546 @@
+// Punto negro de 6px (r = radio); "8 8" es el centro, donde apunta el clic
+$cursor-punto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23000'/%3E%3C/svg%3E") 8 8, default;
+
+// Contenedor principal con imagen de fondo
+.jugar-bg {
+  min-height: 100vh;
+  min-width: 100vw;
+  width: 100vw;
+  /* permitir crecer y hacer scroll si hay 5+ cuadros */
+  height: auto;
+  // Pantalla ancha (la principal, 1536 x 768): fondo ancho. Más cuadrada (las laterales, 1024 x 768): el 4:3
+  background-image: url('/assets/images/images-portal/sorteo-bg-festival-estrellas.png');
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+
+  // 5/3 queda entre 4:3 (1,33) y 2:1 (2): un monitor 16:9 normal también usa el ancho
+  @media (max-aspect-ratio: 5/3) {
+    background-image: url('/assets/images/images-portal/sorteo-bg-festival-estrellas-4x3.png');
+  }
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 24px 12px;
+  
+  // Cursor en forma de punto negro en toda la vista del juego
+  cursor: $cursor-punto !important;
+  
+  * {
+    cursor: $cursor-punto !important;
+  }
+}
+
+
+// Nombre del sorteo actual (arriba a la derecha)
+.nombre-sorteo {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  max-width: 28vw;
+  z-index: 999;
+  color: #ffffff;
+  font-size: clamp(0.7rem, 0.95vw, 1rem);
+  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: right;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+// Letra del tipo de sorteo (arriba a la izquierda), igual al nombre del sorteo
+.tipo-sorteo {
+  position: fixed;
+  top: 24px;
+  left: 32px;
+  z-index: 999;
+  color: #ffffff;
+  font-size: clamp(0.7rem, 0.95vw, 1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+// Tecla L: ganadores sin aprobar, como los créditos de una película
+.creditos {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5vh 3vw 4vh;
+  // Más clara para que se vea el fondo; la sombra del texto mantiene la lectura
+  background: rgba(10, 16, 40, 0.72);
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  font-family: 'Poppins', sans-serif;
+}
+
+.creditos-encabezado {
+  text-align: center;
+  margin-bottom: 4vh;
+}
+
+.creditos-etiqueta {
+  margin: 0;
+  color: #ffffff; // el amarillo no se veía bien en las pantallas
+  font-size: clamp(0.8rem, 1.1vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.creditos-premio {
+  margin: 0.25em 0 0.1em;
+  font-size: clamp(2rem, 4.5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.creditos-sorteo {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.4vw, 1.4rem);
+  opacity: 0.8;
+  text-transform: uppercase;
+}
+
+// Misma grilla en la cabecera y en las filas: las columnas quedan alineadas
+.creditos-fila {
+  display: grid;
+  grid-template-columns: 14rem 1fr 22rem; // documento, nombre, premio
+  gap: 2rem;
+  width: min(110rem, 94vw);
+  padding: 0.7em 1.5em;
+  font-size: clamp(1rem, 1.7vw, 1.7rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+  span:last-child {
+    text-align: right;
+  }
+}
+
+.creditos-cabecera {
+  color: #ffffff; // el amarillo no se veía bien en las pantallas
+  font-size: clamp(0.8rem, 1.2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.creditos-ventana {
+  flex: 1;
+  min-height: 0;
+  width: min(110rem, 94vw);
+  // Se mueve con la rueda del mouse, sin barra a la vista
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.creditos-pista .creditos-fila {
+  width: 100%;
+}
+
+.creditos-mensaje {
+  margin-top: 6vh;
+  text-align: center;
+  font-size: clamp(1rem, 1.8vw, 1.8rem);
+  opacity: 0.85;
+}
+
+// Contador de ganadores (abajo a la izquierda), igual al nombre del sorteo
+.contador-ganadores {
+  position: fixed;
+  bottom: 24px;
+  left: 32px;
+  z-index: 999;
+  color: #ffffff;
+  font-size: clamp(0.7rem, 0.95vw, 1rem);
+  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+// Campo para cambiar de sorteo (abajo a la derecha), visible solo con hover
+.selector-sorteo {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  padding: 24px 32px;
+  z-index: 999;
+  opacity: 0;
+
+  // También se ve mientras tiene algo escrito, aunque el mouse no esté encima
+  &:hover,
+  &:has(input:not(:placeholder-shown)) {
+    opacity: 1;
+  }
+
+  input {
+    width: 72px;
+    height: 36px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 6px;
+    outline: none;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    text-align: center;
+  }
+}
+
+// Pantalla de carga
+.loading-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  
+  ::ng-deep .mat-progress-spinner circle {
+    stroke: white !important;
+  }
+}
+
+// Vista principal del juego
+.game-view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  
+  // En móviles
+  @media (max-width: 768px) {
+    min-height: 100vh;
+  }
+}
+
+// Contenedor de animación
+.animacion-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  width: 100%;
+}
+
+// Ganador elegido con las flechas arriba/abajo
+.seleccionado {
+  outline: 4px solid #ffc107;
+  outline-offset: 3px;
+}
+
+// Ganador marcado con X, a la espera de la segunda X
+.por-borrar {
+  opacity: 0.35;
+}
+
+// Contenedor para múltiples cuadros
+.contenedor-multiples-cuadros {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.6vh, 24px);
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding-top: 0;
+}
+
+// Cuadro blanco único
+.cuadro-blanco {
+  background-color: white;
+  width: min(1800px, 92vw);
+  max-width: 92vw;
+  /* Altura y padding fluidos para adaptarse a la pantalla */
+  min-height: clamp(58px, 10vh, 110px);
+  height: auto;
+  padding: clamp(10px, 1.6vh, 18px) clamp(16px, 2.2vw, 24px);
+  border-radius: clamp(12px, 2.2vh, 25px);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.28);
+  z-index: 1000;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: slideIn 0.5s ease;
+}
+
+// Cuadros múltiples
+.cuadro-blanco-multiple {
+  background-color: white;
+  width: min(1850px, 92vw);
+  max-width: 92vw;
+  /* Más compacto para listas de varios ganadores */
+  min-height: clamp(50px, 8.5vh, 90px);
+  height: auto;
+  padding: clamp(8px, 1.2vh, 14px) clamp(14px, 2vw, 22px);
+  border-radius: clamp(10px, 1.8vh, 20px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.26);
+  z-index: 1000;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: slideIn 0.5s ease;
+}
+
+// Info del participante
+.participante-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1rem;
+  z-index: 1001;
+  position: relative;
+}
+
+// Nombre del participante con grid layout
+.participante-nombre {
+  /* Escala más agresiva en resoluciones bajas */
+  font-size: clamp(0.85rem, 2.6vw, 2.4rem);
+  font-weight: bold;
+  color: #333;
+  margin: 0;
+  text-transform: uppercase;
+  font-family: 'Poppins', 'Arial Black', sans-serif;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  text-align: center;
+  display: flex;
+  // Siempre un solo renglón. Si no cabe, view-game.component.ts lo achica (transform) al ancho del cuadro
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center;
+  white-space: nowrap;
+  // Entre palabras: el espacio del nombre
+  column-gap: clamp(0.6rem, 2.2vw, 2.4rem);
+  overflow: visible;
+  z-index: 1002;
+  position: relative;
+  line-height: 1.2;
+
+  // Cada palabra junta, con sus letras
+  ::ng-deep .palabra {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: clamp(0.04rem, 0.5vw, 0.35rem);
+  }
+    
+  // Letras individuales usando ::ng-deep para afectar [innerHTML]
+  ::ng-deep .letra {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: clamp(0.42rem, 1.8vw, 2rem);
+    font-family: 'Poppins', 'Arial Black', sans-serif;
+    font-size: inherit;
+    font-weight: bold;
+    text-align: center;
+    color: #333;
+  }
+}
+
+
+// Mensaje vacío
+.empty-message {
+  text-align: center;
+  padding: 4rem 2rem;
+  z-index: 1000;
+  
+  p {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 0.3rem;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+    margin: 1rem 0;
+    animation: pulse 2s ease infinite;
+    
+    &.finalizado {
+      color: #ffffff;
+      font-size: 32px;
+      animation: none;
+    }
+    
+    &.clickable-hint {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+}
+
+
+// Animaciones
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+
+// Responsive para pantallas medianas
+@media (max-width: 1200px) {
+  .cuadro-blanco {
+    width: 90vw;
+    min-height: 100px;
+  }
+
+  .cuadro-blanco-multiple {
+    width: 90vw;
+    min-height: 76px;
+  }
+
+  .participante-nombre {
+    font-size: clamp(0.9rem, 2.3vw, 2.1rem);
+    // Entre letras de una palabra; entre palabras sigue el column-gap general
+    ::ng-deep .palabra { gap: clamp(0.04rem, 0.4vw, 0.28rem); }
+    
+    ::ng-deep .letra {
+      font-size: inherit;
+      min-width: clamp(0.4rem, 1.6vw, 1.8rem);
+    }
+  }
+
+  .contenedor-multiples-cuadros {
+    gap: 20px;
+  }
+}
+
+// Tablets
+@media (max-width: 768px) {
+  .cuadro-blanco {
+    width: 96vw;
+    min-height: clamp(54px, 9vh, 82px);
+    padding: clamp(8px, 1.2vh, 14px) clamp(12px, 2vw, 18px);
+    border-radius: clamp(10px, 1.8vh, 18px);
+  }
+
+  .cuadro-blanco-multiple {
+    width: 96vw;
+    min-height: clamp(46px, 7.5vh, 64px);
+    padding: clamp(6px, 1vh, 12px) clamp(10px, 1.6vw, 16px);
+    border-radius: clamp(8px, 1.6vh, 16px);
+  }
+
+  .participante-nombre {
+    font-size: clamp(0.85rem, 3.4vw, 1.4rem);
+    // Entre letras de una palabra; entre palabras sigue el column-gap general
+    ::ng-deep .palabra { gap: clamp(0.03rem, 0.35vw, 0.18rem); }
+    
+    ::ng-deep .letra {
+      font-size: inherit;
+      min-width: clamp(0.36rem, 1.6vw, 1rem);
+    }
+  }
+
+  .contenedor-multiples-cuadros {
+    gap: 15px;
+  }
+
+  .empty-message p {
+    font-size: 24px;
+    letter-spacing: 0.2rem;
+  }
+}
+
+// Móviles
+@media (max-width: 480px) {
+  .cuadro-blanco {
+    width: 96vw;
+    min-height: clamp(48px, 8vh, 70px);
+    padding: clamp(6px, 0.9vh, 10px) clamp(10px, 2vw, 16px);
+    border-radius: clamp(8px, 1.4vh, 14px);
+  }
+
+  .cuadro-blanco-multiple {
+    width: 96vw;
+    min-height: clamp(42px, 6.8vh, 54px);
+    padding: clamp(5px, 0.8vh, 8px) clamp(8px, 1.6vw, 14px);
+    border-radius: clamp(7px, 1.2vh, 12px);
+  }
+
+  .participante-nombre {
+    font-size: clamp(0.78rem, 3.8vw, 1.05rem);
+    // Entre letras de una palabra; entre palabras sigue el column-gap general
+    ::ng-deep .palabra { gap: clamp(0.02rem, 0.25vw, 0.12rem); }
+    
+    ::ng-deep .letra {
+      font-size: inherit;
+      min-width: clamp(0.32rem, 1.4vw, 0.8rem);
+    }
+  }
+
+  .empty-message p {
+    font-size: 18px;
+    letter-spacing: 0.15rem;
+  }
+}
+
+// Optimización para orientación vertical
+@media (orientation: portrait) and (max-width: 1024px) {
+  .contenedor-multiples-cuadros {
+    gap: 10px;
+  }
+  .jugar-bg {
+    padding: 12px 8px calc(env(safe-area-inset-bottom, 0) + 12px);
+  }
+}
+
+// Fijar el fondo solo en desktop para mejor rendimiento en móviles
+@media (min-width: 1024px) {
+  .jugar-bg {
+    background-attachment: fixed;
+  }
+}
+

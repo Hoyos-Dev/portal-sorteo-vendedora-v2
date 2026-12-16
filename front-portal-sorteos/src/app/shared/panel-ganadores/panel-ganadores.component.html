@@ -1,0 +1,119 @@
+<!-- Como la vista anterior: a la izquierda las cifras, el paso a paso y la búsqueda por cédula; a la derecha la tabla -->
+<div class="grid items-start gap-5 xl:grid-cols-[24rem_minmax(0,1fr)]">
+  <!-- Fija al bajar por la tabla: la búsqueda siempre queda a la mano -->
+  <div class="flex flex-col gap-5 xl:sticky xl:top-6">
+    <dl class="grid grid-cols-3 gap-3">
+      @for (cifra of cifras(); track cifra.label) {
+        <div class="flex flex-col items-center justify-center rounded-2xl border border-gane-border bg-white px-2 py-4 text-center">
+          <dd class="text-3xl font-bold" [class]="cifra.color">{{ cargando() && !total() ? '-' : cifra.valor }}</dd>
+          <dt class="mt-1 text-xs font-semibold uppercase text-gray-600">{{ cifra.label }}</dt>
+        </div>
+      }
+    </dl>
+
+    <app-card [titulo]="tituloPasos()" [descripcion]="ayudaPasos()">
+      <ol class="flex flex-col gap-3 border-t border-gane-border pt-4 text-left">
+        @for (paso of pasos(); track $index) {
+          <li class="flex items-start gap-3 text-sm text-gray-700">
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-gane-blue-soft text-sm font-bold text-gane-blue">
+              {{ $index + 1 }}
+            </span>
+            <span class="pt-1">{{ paso }}</span>
+          </li>
+        }
+      </ol>
+
+      <form class="mt-5 flex gap-2" (ngSubmit)="buscarCedula()">
+        <input
+          pInputText
+          class="min-w-0 flex-1"
+          name="cedula"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Cédula"
+          aria-label="Cédula del ganador"
+          [ngModel]="cedula()"
+          (ngModelChange)="cedula.set($event)"
+        />
+        <p-button type="submit" label="Buscar" icon="pi pi-search" [loading]="buscando()" />
+      </form>
+    </app-card>
+  </div>
+
+  <app-card titulo="Ganadores" [descripcion]="descripcion()">
+    <p-button
+      acciones
+      label="Descargar histórico"
+      icon="pi pi-file-excel"
+      severity="success"
+      [outlined]="true"
+      [disabled]="!filtrados().length"
+      (onClick)="descargar()"
+    />
+
+    <div class="flex flex-wrap items-center gap-4 mb-4">
+      <app-buscador ayuda="Buscar por cédula, nombre o sorteo" [(texto)]="texto" />
+      <p-selectbutton
+        [options]="opcionesEstado()"
+        optionLabel="label"
+        optionValue="value"
+        dataKey="value"
+        [allowEmpty]="false"
+        [(ngModel)]="estado"
+      />
+    </div>
+
+    <p-table appTabla [value]="filtrados()" dataKey="ganador_id" [tableStyle]="{ 'min-width': '56rem' }">
+      <ng-template #header>
+        <tr>
+          <th>Documento</th>
+          <th>Nombre</th>
+          <th>Sorteo</th>
+          <th>Premio</th>
+          <th>Fecha</th>
+          <th>Estado</th>
+          <th class="w-40"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-ganador>
+        <tr>
+          <td class="font-semibold text-gray-800">{{ ganador.cedula }}</td>
+          <td>{{ ganador.nombre_completo }}</td>
+          <td>{{ ganador.nombre_sorteo }}</td>
+          <td class="whitespace-nowrap">{{ premio(ganador) }}</td>
+          <td class="whitespace-nowrap">{{ ganador.fecha_ganador | fecha }}</td>
+          <td><p-tag [value]="estados[ganador.estado_proceso].label" [severity]="estados[ganador.estado_proceso].severity" /></td>
+          <td>
+            @if (puedeGestionar()(ganador)) {
+              <p-button
+                [label]="accion()"
+                [rounded]="true"
+                styleClass="w-full border-green-300 bg-green-100 text-green-800 hover:border-green-700 hover:bg-green-700 hover:text-white"
+                (onClick)="gestionar.emit(ganador)"
+              />
+            } @else if (ganador.estado_proceso === 'pagado') {
+              <p-button
+                label="Imprimir"
+                [rounded]="true"
+                styleClass="w-full border-sky-300 bg-sky-100 text-sky-800 hover:border-sky-700 hover:bg-sky-700 hover:text-white"
+                ariaLabel="Imprimir comprobante"
+                (onClick)="imprimir(ganador.ganador_id)"
+              />
+            }
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7">
+            @if (cargando()) {
+              <p-skeleton height="12rem" />
+            } @else {
+              <app-vacio mensaje="No hay ganadores para mostrar." />
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </app-card>
+</div>

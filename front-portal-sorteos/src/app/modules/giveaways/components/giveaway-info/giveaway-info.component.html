@@ -1,0 +1,198 @@
+<p-dialog
+  [visible]="sorteo() !== null"
+  (visibleChange)="cerrar.emit()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [focusOnShow]="false"
+  [style]="{ width: '52rem', maxWidth: '94vw', borderRadius: '1.5rem' }"
+>
+  <ng-template #header>
+    @if (sorteo(); as s) {
+      <div class="flex flex-1 items-center justify-between gap-4 min-w-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="flex items-center justify-center shrink-0 size-11 rounded-xl bg-gane-yellow text-blue-950">
+            @if (s.numero_evento) {
+              <span class="text-xl font-bold"><span class="sr-only">Sorteo número </span>{{ s.numero_evento }}</span>
+            } @else {
+              <i class="pi pi-trophy text-xl"></i>
+            }
+          </span>
+          <div class="min-w-0">
+            <p class="text-xl font-bold leading-tight uppercase text-gray-900 truncate">{{ s.nombre_sorteo }}</p>
+            <p class="text-sm leading-tight text-gray-600">Información detallada del sorteo</p>
+          </div>
+        </div>
+
+        <!-- Como en la versión anterior: eliminar y descargar junto a la X -->
+        <div class="flex shrink-0 items-center gap-2">
+          @if (puedeEditar()) {
+            <!-- El tooltip va en el contenedor: un botón deshabilitado no lo muestra -->
+            <span [pTooltip]="bloqueoSorteo() || 'Eliminar sorteo'" tooltipPosition="bottom">
+              <p-button
+                icon="pi pi-trash"
+                [severity]="bloqueoSorteo() ? 'secondary' : 'danger'"
+                [styleClass]="bloqueoSorteo() ? 'bg-gray-100' : 'bg-red-50 hover:bg-red-100'"
+                [text]="true"
+                [disabled]="procesando() || cargando() || !!bloqueoSorteo()"
+                ariaLabel="Eliminar sorteo"
+                (onClick)="eliminarSorteo(s)"
+              />
+            </span>
+          }
+          <p-button
+            icon="pi pi-download"
+            severity="success"
+            styleClass="bg-green-50 hover:bg-green-100"
+            [text]="true"
+            pTooltip="Descargar reporte"
+            tooltipPosition="bottom"
+            ariaLabel="Descargar reporte del sorteo"
+            (onClick)="descargarReporte(s)"
+          />
+        </div>
+      </div>
+    }
+  </ng-template>
+
+  @if (sorteo(); as s) {
+    <div class="flex flex-col gap-6">
+      <div class="grid gap-6 sm:grid-cols-2">
+        <section class="text-left">
+          <dl class="flex flex-col gap-4">
+            <div>
+              <dt class="text-sm text-gray-500">Premio</dt>
+              <dd class="font-semibold text-gray-900 wrap-break-word">{{ s.premio_a_sortear | premio }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Tipo de sorteo</dt>
+              <dd class="font-semibold text-gray-900">{{ tiposCriterio[s.tipo_criterio ?? ''] || '-' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Fecha de creación</dt>
+              <dd class="font-semibold text-gray-900">{{ s.fecha_creacion | fecha: true }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Estado</dt>
+              <dd class="mt-1">
+                <p-tag [value]="estadosSorteo[s.estado_sorteo].label" [severity]="estadosSorteo[s.estado_sorteo].severity" [rounded]="true" />
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="text-left sm:border-l sm:border-gane-border sm:pl-6">
+          <dl class="flex flex-col gap-4">
+            <div>
+              <dt class="text-sm text-gray-500">Ganadores por jugada</dt>
+              <dd class="font-semibold text-gray-900">{{ s.mostrar_ganadores }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Máximo de ganadores</dt>
+              <dd class="font-semibold text-gray-900">{{ s.maximo_ganadores ?? 'Sin límite' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Progreso</dt>
+              <dd class="font-semibold text-gray-900">
+                {{ ganadores().length }}{{ s.maximo_ganadores ? ' / ' + s.maximo_ganadores : ' ganadores' }}
+                @if (s.maximo_ganadores) {
+                  <div class="mt-1.5 h-1.5 w-full max-w-60 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+                    <div class="h-full rounded-full bg-gane-blue" [style.width.%]="avance()"></div>
+                  </div>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="text-sm text-gray-500">Base de participantes</dt>
+              <dd class="font-semibold text-gray-900 wrap-break-word">{{ s.nombre_base_participantes ?? 'Todos los participantes' }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      @if (s.criterio_sorteo) {
+        <p class="rounded-2xl bg-gray-50 px-4 py-3 text-left text-sm text-gray-600">{{ s.criterio_sorteo }}</p>
+      }
+
+      <section class="border-t border-gane-border pt-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-900">
+            Historial de ganadores
+            <span class="rounded-full bg-pink-100 px-3 py-0.5 text-sm font-semibold text-gray-900">
+              {{ ganadores().length }}{{ s.maximo_ganadores ? ' de ' + s.maximo_ganadores : '' }}
+            </span>
+          </h3>
+          @if (ganadores().length) {
+            <div class="flex flex-wrap gap-2">
+              <a
+                pButton
+                class="border-gane-yellow bg-gane-yellow text-blue-950 hover:bg-yellow-300"
+                [routerLink]="['/jugar-sorteo', s.sorteo_id]"
+                [queryParams]="{ replay: 'true' }"
+              >
+                <i class="pi pi-replay"></i>
+                <span class="font-medium">Ver de nuevo</span>
+              </a>
+              @if (puedeEditar()) {
+                <span [pTooltip]="bloqueoSorteo()" tooltipPosition="top">
+                  <p-button
+                    label="Limpiar ganadores"
+                    icon="pi pi-eraser"
+                    [severity]="bloqueoSorteo() ? 'secondary' : 'warn'"
+                    [disabled]="procesando() || cargando() || !!bloqueoSorteo()"
+                    (onClick)="limpiarGanadores(s)"
+                  />
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        @if (cargando() && !ganadores().length) {
+          <p-skeleton height="8rem" borderRadius="1rem" />
+        } @else {
+          <ol
+            class="flex flex-col gap-2 max-h-96 overflow-y-auto rounded-2xl bg-gray-50 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Ganadores, del primero al último que salió"
+          >
+            @for (ganador of ganadores(); track ganador.ganador_id) {
+              <li class="flex items-center gap-4 rounded-xl bg-white px-4 py-3 shadow-xs">
+                <span class="flex items-center justify-center shrink-0 size-10 rounded-full bg-gane-blue text-sm font-bold text-white">
+                  {{ $index + 1 }}
+                </span>
+                <div class="flex-1 min-w-0 text-left">
+                  <p class="font-bold uppercase text-gray-900 wrap-break-word">{{ ganador.nombre_completo }}</p>
+                  <p class="text-sm text-gray-600">C.C. {{ ganador.cedula }}</p>
+                </div>
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                  <span class="text-xs text-gray-500">{{ ganador.fecha_ganador | fecha: true }}</span>
+                  <p-tag
+                    [value]="estadosGanador[ganador.estado_proceso].label"
+                    [severity]="estadosGanador[ganador.estado_proceso].severity"
+                    [rounded]="true"
+                  />
+                </div>
+                @if (puedeEditar()) {
+                  <span [pTooltip]="motivoBloqueo(ganador) || 'Eliminar ganador'" tooltipPosition="left">
+                    <p-button
+                      icon="pi pi-trash"
+                      [severity]="motivoBloqueo(ganador) ? 'secondary' : 'danger'"
+                      [styleClass]="motivoBloqueo(ganador) ? 'bg-gray-100' : 'bg-red-50 hover:bg-red-100'"
+                      [text]="true"
+                      [disabled]="procesando() || !!motivoBloqueo(ganador)"
+                      [ariaLabel]="'Eliminar a ' + ganador.nombre_completo"
+                      (onClick)="eliminarGanador(s, ganador)"
+                    />
+                  </span>
+                }
+              </li>
+            } @empty {
+              <app-vacio mensaje="Este sorteo aún no tiene ganadores." />
+            }
+          </ol>
+        }
+      </section>
+    </div>
+  }
+</p-dialog>

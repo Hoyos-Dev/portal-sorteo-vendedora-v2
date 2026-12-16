@@ -1,0 +1,87 @@
+<app-card titulo="Historia de cada premio" [descripcion]="filtrados().length + ' registro(s)'">
+  <p-button
+    acciones
+    label="Descargar informe"
+    icon="pi pi-file-excel"
+    severity="success"
+    [outlined]="true"
+    [disabled]="!filtrados().length"
+    (onClick)="descargar()"
+  />
+
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+    <app-buscador ayuda="Buscar por cédula, nombre, sorteo o comprobante" [(texto)]="texto" />
+    <p-selectbutton
+      [options]="opcionesSituacion"
+      optionLabel="label"
+      optionValue="value"
+      [allowEmpty]="false"
+      [(ngModel)]="situacion"
+    />
+    @if (revision(); as clave) {
+      <p-button
+        [label]="etiquetasRevision[clave]"
+        icon="pi pi-times"
+        iconPos="right"
+        severity="warn"
+        [outlined]="true"
+        [ariaLabel]="'Quitar el filtro: ' + etiquetasRevision[clave]"
+        (onClick)="revision.set(null)"
+      />
+    }
+  </div>
+
+  <p-table appTabla [value]="filtrados()" dataKey="ganador_id" [tableStyle]="{ 'min-width': '70rem' }">
+    <ng-template #header>
+      <tr>
+        <th>Ganador</th>
+        <th>Sorteo</th>
+        <th>Premio</th>
+        <th>Estado</th>
+        <th>Ganó</th>
+        <th>Aprobó</th>
+        <th>Pagó</th>
+        <th>Comprobante</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-g>
+      <tr>
+        <td>
+          <p class="font-semibold text-gray-800">{{ g.nombre_completo }}</p>
+          <p class="text-sm text-gray-500">{{ g.cedula }}</p>
+        </td>
+        <td>{{ g.nombre_sorteo }}</td>
+        <td>
+          <p class="whitespace-nowrap">{{ premio(g) }}</p>
+          <p class="text-sm text-gray-500">{{ tipos[g.tipo_premio] }}</p>
+        </td>
+        <td><p-tag [value]="estado(g).label" [severity]="estado(g).severity" /></td>
+        <td class="whitespace-nowrap">{{ g.fecha_ganador | fecha: true }}</td>
+        <td class="whitespace-nowrap">
+          <p>{{ aprobo(g) }}</p>
+          @if (g.fecha_aprobacion) {
+            <p class="text-sm text-gray-500">{{ g.fecha_aprobacion | fecha: true }}</p>
+          }
+        </td>
+        <td class="whitespace-nowrap">
+          <p>{{ pago(g) }}</p>
+          @if (g.fecha_pago) {
+            <p class="text-sm text-gray-500">{{ g.fecha_pago | fecha: true }}</p>
+          }
+        </td>
+        <td>{{ g.numero_comprobante ?? '-' }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="8">
+          @if (cargando()) {
+            <p-skeleton height="12rem" />
+          } @else {
+            <app-vacio mensaje="No hay premios para mostrar." />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-card>

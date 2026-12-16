@@ -1,0 +1,42 @@
+{
+  "name": "portal-sorteos-gane",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "portal": "ng serve --configuration production",
+    "servidor": "ng serve --configuration production --host 0.0.0.0 --port 4201 --live-reload false --watch false",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^21.2.14",
+    "@angular/common": "^21.2.26",
+    "@angular/compiler": "^21.2.26",
+    "@angular/core": "^21.2.26",
+    "@angular/forms": "^21.2.26",
+    "@angular/material": "^21.2.14",
+    "@angular/platform-browser": "^21.2.26",
+    "@angular/router": "^21.2.26",
+    "@primeuix/themes": "^2.0.3",
+    "canvas-confetti": "^1.9.4",
+    "primeicons": "^7.0.0",
+    "primeng": "^21.1.1",
+    "rxjs": "~7.8.0",
+    "tailwindcss-primeui": "^0.6.1",
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5",
+    "zone.js": "~0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.0",
+    "@angular/cli": "^21.2.31",
+    "@angular/compiler-cli": "^21.2.26",
+    "@tailwindcss/postcss": "^4.1.12",
+    "@types/canvas-confetti": "^1.9.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.3"
+  }
+}

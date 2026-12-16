@@ -1,0 +1,81 @@
+<p-dialog
+  [visible]="mostrar() && puedeEditar()"
+  (visibleChange)="onClose()"
+  [modal]="true"
+  appendTo="body"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!guardando()"
+  [closeOnEscape]="cerrarConEscape()"
+  [style]="{ width: '32rem', maxWidth: '94vw' }"
+>
+  <ng-template #header>
+    <div>
+      <p class="text-lg font-bold text-gray-900">Editar sorteo</p>
+      <p class="text-sm text-gray-500">{{ sorteo()?.nombre_sorteo }}</p>
+    </div>
+  </ng-template>
+
+  <form id="form-editar-sorteo" [formGroup]="form" (ngSubmit)="guardar()" class="flex flex-col gap-4">
+    <app-campo label="Número en el evento" para="editar-numero" ayuda="Se digita en el juego para cambiar a este sorteo. Vacío: sin número">
+      <p-inputnumber
+        inputId="editar-numero"
+        formControlName="numero_evento"
+        [min]="1"
+        [max]="maxNumero"
+        [useGrouping]="false"
+        placeholder="Sin número"
+        [fluid]="true"
+      />
+    </app-campo>
+
+    <app-campo label="Tipo de sorteo" para="editar-tipo" [requerido]="true">
+      <p-select
+        inputId="editar-tipo"
+        [options]="tipos"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+        formControlName="tipo_criterio"
+      />
+    </app-campo>
+
+    <div class="grid grid-cols-2 gap-4">
+      <app-campo
+        label="Ganadores por jugada"
+        para="editar-mostrar"
+        [requerido]="true"
+        [ayuda]="form.controls.mostrar_ganadores.disabled ? 'Siempre 1 en el manual' : 'De 1 a ' + maxMostrar"
+        [error]="form.hasError('mostrarMayorQueMaximo') && 'No puede pasar del máximo'"
+      >
+        <p-inputnumber
+          inputId="editar-mostrar"
+          formControlName="mostrar_ganadores"
+          [min]="1"
+          [max]="maxMostrar"
+          [showButtons]="true"
+          [fluid]="true"
+        />
+      </app-campo>
+
+      <app-campo
+        label="Máximo de ganadores"
+        para="editar-maximo"
+        [requerido]="true"
+        ayuda="Ajusta los premios reservados"
+        [error]="form.controls.maximo_ganadores.invalid && 'Debe ser 1 o más'"
+      >
+        <p-inputnumber inputId="editar-maximo" formControlName="maximo_ganadores" [min]="1" [showButtons]="true" [fluid]="true" />
+      </app-campo>
+    </div>
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancelar" [outlined]="true" [disabled]="guardando()" (onClick)="onClose()" />
+    <button pButton type="submit" form="form-editar-sorteo" [disabled]="guardando()">
+      <i class="pi" [class]="guardando() ? 'pi-spin pi-spinner' : 'pi-save'"></i>
+      <span class="font-medium">Guardar cambios</span>
+    </button>
+  </ng-template>
+</p-dialog>

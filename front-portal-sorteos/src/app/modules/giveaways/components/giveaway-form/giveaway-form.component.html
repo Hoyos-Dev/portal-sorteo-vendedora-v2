@@ -1,0 +1,110 @@
+<app-panel-formulario
+  titulo="Nuevo sorteo"
+  descripcion="Complete los datos del sorteo"
+  formId="form-sorteo"
+  textoGuardar="Guardar sorteo"
+  [guardando]="guardando()"
+  [(abierto)]="abierto"
+>
+  <form id="form-sorteo" [formGroup]="form" (ngSubmit)="enviar()" class="flex flex-col gap-4">
+    <app-campo
+      label="Nombre del sorteo"
+      para="nombre_sorteo"
+      [requerido]="true"
+      [error]="form.controls.nombre_sorteo.touched && form.controls.nombre_sorteo.invalid && 'Escriba el nombre'"
+    >
+      <input pInputText id="nombre_sorteo" autocomplete="off" formControlName="nombre_sorteo" />
+    </app-campo>
+
+    <app-campo
+      label="Premio a sortear"
+      para="premio"
+      [requerido]="true"
+      [error]="form.controls.premio_id.touched && form.controls.premio_id.invalid && 'Seleccione un premio'"
+    >
+      <p-select
+        inputId="premio"
+        [options]="opcionesPremio()"
+        optionLabel="label"
+        optionValue="value"
+        optionDisabled="disabled"
+        placeholder="Seleccione un premio"
+        emptyMessage="No hay premios en el inventario"
+        appendTo="body"
+        styleClass="w-full"
+        formControlName="premio_id"
+      />
+    </app-campo>
+
+    <app-campo label="Base de participantes" para="base" ayuda="Vacío: participan todas las personas registradas">
+      <p-select
+        inputId="base"
+        [options]="opcionesBase()"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Todos los participantes"
+        [showClear]="true"
+        appendTo="body"
+        styleClass="w-full"
+        formControlName="base_participantes_id"
+      />
+    </app-campo>
+
+    <app-campo label="Tipo de sorteo" para="tipo" [requerido]="true">
+      <p-select
+        inputId="tipo"
+        [options]="tipos"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        styleClass="w-full"
+        formControlName="tipo_criterio"
+      />
+    </app-campo>
+
+    <div class="grid grid-cols-2 gap-4">
+      <app-campo
+        label="Ganadores por jugada"
+        para="mostrar"
+        [requerido]="true"
+        [ayuda]="form.controls.mostrar_ganadores.disabled ? 'Siempre 1 en el manual' : 'De 1 a ' + maxMostrar"
+        [error]="form.hasError('mostrarMayorQueMaximo') && 'No puede pasar del máximo'"
+      >
+        <p-inputnumber
+          inputId="mostrar"
+          formControlName="mostrar_ganadores"
+          [min]="1"
+          [max]="maxMostrar"
+          [showButtons]="true"
+          [fluid]="true"
+        />
+      </app-campo>
+
+      <app-campo
+        label="Máximo de ganadores"
+        para="maximo"
+        [requerido]="true"
+        ayuda="Reserva esos premios"
+        [error]="form.controls.maximo_ganadores.invalid && 'Debe ser 1 o más'"
+      >
+        <p-inputnumber inputId="maximo" formControlName="maximo_ganadores" [min]="1" [showButtons]="true" [fluid]="true" />
+      </app-campo>
+    </div>
+
+    <app-campo label="Número en el evento" para="numero" ayuda="Opcional. Se digita en el juego para cambiar a este sorteo">
+      <p-inputnumber
+        inputId="numero"
+        formControlName="numero_evento"
+        [min]="1"
+        [max]="maxNumero"
+        [useGrouping]="false"
+        placeholder="Ejemplo: 1"
+        [fluid]="true"
+      />
+    </app-campo>
+
+    <app-campo label="Descripción" para="criterio" ayuda="Opcional">
+      <input pInputText id="criterio" autocomplete="off" formControlName="criterio_sorteo" />
+    </app-campo>
+  </form>
+</app-panel-formulario>

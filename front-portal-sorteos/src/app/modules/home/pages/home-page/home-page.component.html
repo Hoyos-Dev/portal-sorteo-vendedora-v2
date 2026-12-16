@@ -1,0 +1,48 @@
+<main class="fondo-portal flex flex-col gap-5 min-h-screen px-4 lg:px-10 py-7">
+  <section class="relative overflow-hidden rounded-3xl bg-gane-yellow px-7 lg:px-10 py-9 text-blue-950">
+    <div class="relative max-w-2xl">
+      <h1 class="font-cartel text-5xl font-normal">¡Hoy alguien se va feliz!</h1>
+      <p class="mt-2 text-base">Cree sorteos, saque ganadores y entregue los premios en un solo lugar.</p>
+      <div class="flex flex-wrap gap-3 mt-5">
+        @if (puedeJugar()) {
+          <a pButton [routerLink]="['/', sorteos.path]">
+            <span class="font-medium">Ir a los sorteos</span>
+          </a>
+        }
+        <app-guia-juego />
+      </div>
+    </div>
+    <div class="absolute inset-y-0 right-10 hidden lg:flex items-center gap-5" aria-hidden="true">
+      <i class="pi pi-star-fill text-3xl text-white"></i>
+      <span class="flex items-center justify-center size-20 -rotate-12 rounded-3xl bg-pink-600 text-white"><i class="pi pi-gift text-4xl"></i></span>
+      <span class="flex items-center justify-center size-28 rounded-full bg-blue-600 text-white"><i class="pi pi-trophy text-6xl"></i></span>
+      <span class="flex items-center justify-center size-20 rotate-12 rounded-3xl bg-green-600 text-white"
+        ><i class="pi pi-ticket text-4xl"></i
+      ></span>
+      <i class="pi pi-star-fill text-2xl text-orange-600"></i>
+    </div>
+  </section>
+
+  <app-stats [stats]="stats()" />
+
+  <!-- Las tarjetas crecen hasta llenar el alto de la pantalla -->
+  <nav class="grid flex-1 auto-rows-fr gap-5" [class]="columnas()" aria-label="Accesos">
+    @for (modulo of modulos(); track modulo.path) {
+      @let color = colorDe(modulo);
+      <a
+        [routerLink]="['/', modulo.path]"
+        class="relative flex flex-col items-center justify-center gap-4 border-2 rounded-3xl px-6 py-7 text-center transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+        [class]="color.suave + ' ' + color.borde + ' ' + ancho($index)"
+      >
+        <span class="flex items-center justify-center shrink-0 size-20 rounded-3xl" [class]="color.icono">
+          <i class="pi text-4xl" [class]="modulo.icono"></i>
+        </span>
+        <span>
+          <span class="block text-2xl font-semibold text-gray-900">{{ modulo.titulo }}</span>
+          <span class="block max-w-xs mt-1 text-base text-gray-700">{{ modulo.descripcion }}</span>
+        </span>
+        <i class="pi pi-arrow-right absolute top-5 right-5 text-lg text-gray-700"></i>
+      </a>
+    }
+  </nav>
+</main>

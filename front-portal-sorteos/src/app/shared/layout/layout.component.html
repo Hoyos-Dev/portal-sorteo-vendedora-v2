@@ -1,0 +1,94 @@
+<!-- En pantallas grandes el menú se puede cerrar: quedan solo los íconos y la pantalla gana ancho -->
+<aside
+  class="sticky top-0 z-40 flex flex-wrap lg:flex-nowrap lg:flex-col items-center lg:items-stretch gap-x-4 gap-y-2 lg:gap-y-6 shrink-0 lg:h-screen px-4 py-3 lg:py-6 bg-white border-b lg:border-b-0 lg:border-r border-gane-border transition-[width] duration-200"
+  [class.lg:w-64]="!cerrado()"
+  [class.lg:w-22]="cerrado()"
+>
+  <div class="flex items-center gap-2" [class.lg:flex-col]="cerrado()">
+    <a routerLink="/home" class="lg:px-2 whitespace-nowrap" [class.lg:px-0]="cerrado()" [attr.aria-label]="cerrado() ? 'Sorteos Gane, inicio' : null">
+      <span>
+        <span class="block text-xl font-semibold leading-6 text-primary" [class.lg:hidden]="cerrado()">Sorteos Gane</span>
+        <span class="hidden text-lg font-bold leading-6 text-center text-primary" [class.lg:block]="cerrado()" aria-hidden="true">PSG</span>
+        <span class="flex gap-1 mt-1" [class.lg:justify-center]="cerrado()" aria-hidden="true">
+          <span class="size-1.5 rounded-full bg-pink-600"></span>
+          <span class="size-1.5 rounded-full bg-orange-600"></span>
+          <span class="size-1.5 rounded-full bg-gane-yellow"></span>
+          <span class="size-1.5 rounded-full bg-green-600"></span>
+          <span class="size-1.5 rounded-full bg-sky-600"></span>
+        </span>
+      </span>
+    </a>
+    <!-- Solo en pantallas grandes: en las pequeñas el menú ya va arriba -->
+    <p-button
+      class="hidden lg:block ml-auto"
+      [class.lg:ml-0]="cerrado()"
+      [icon]="cerrado() ? 'pi pi-angle-double-right' : 'pi pi-angle-double-left'"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      [pTooltip]="cerrado() ? 'Abrir menú' : 'Cerrar menú'"
+      tooltipPosition="right"
+      [ariaLabel]="cerrado() ? 'Abrir menú' : 'Cerrar menú'"
+      (onClick)="alternarMenu()"
+    />
+  </div>
+
+  <nav
+    class="order-last lg:order-none flex lg:flex-col lg:flex-1 basis-full lg:basis-0 gap-1.5 min-w-0 min-h-0 overflow-x-auto lg:overflow-x-visible lg:overflow-y-auto"
+    aria-label="Módulos"
+  >
+    @for (enlace of enlaces(); track enlace.path) {
+      <a
+        [routerLink]="['/', enlace.path]"
+        [routerLinkActive]="colores[enlace.color].suave + ' font-semibold text-gray-900'"
+        ariaCurrentWhenActive="page"
+        class="flex items-center gap-3 shrink-0 px-2 py-2 rounded-2xl text-sm font-medium text-gray-700 whitespace-nowrap hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        [class.lg:justify-center]="cerrado()"
+        [pTooltip]="enlace.titulo"
+        tooltipPosition="right"
+        [tooltipDisabled]="!cerrado()"
+        [attr.aria-label]="cerrado() ? enlace.titulo : null"
+      >
+        <span class="flex items-center justify-center shrink-0 size-9 rounded-xl" [class]="colores[enlace.color].icono">
+          <i class="pi" [class]="enlace.icono"></i>
+        </span>
+        <span [class.lg:hidden]="cerrado()">{{ enlace.titulo }}</span>
+      </a>
+    }
+  </nav>
+
+  @if (usuario(); as user) {
+    <div
+      class="flex items-center gap-3 ml-auto lg:ml-0 p-2 rounded-full bg-blue-100"
+      [class.lg:flex-col]="cerrado()"
+      [class.lg:rounded-3xl]="cerrado()"
+    >
+      <span
+        class="flex items-center justify-center shrink-0 size-10 rounded-full bg-primary font-semibold text-white"
+        [pTooltip]="user.roleLabel"
+        tooltipPosition="right"
+        [tooltipDisabled]="!cerrado()"
+        aria-hidden="true"
+      >
+        {{ user.roleLabel.charAt(0) }}
+      </span>
+      <span class="flex-1 min-w-0 leading-5" [class.lg:hidden]="cerrado()">
+        <span class="block truncate text-sm font-semibold uppercase text-gray-900">{{ user.roleLabel }}</span>
+        <span class="block truncate text-xs text-gray-600">Sorteos Gane</span>
+      </span>
+      <p-button
+        icon="pi pi-sign-out"
+        [text]="true"
+        [rounded]="true"
+        pTooltip="Salir"
+        [tooltipPosition]="cerrado() ? 'right' : 'top'"
+        ariaLabel="Salir"
+        (onClick)="cerrarSesion()"
+      />
+    </div>
+  }
+</aside>
+
+<div class="flex-1 min-w-0">
+  <router-outlet />
+</div>

@@ -1,0 +1,44 @@
+<app-pagina [modulo]="modulo" [cargando]="cargando()" (actualizar)="recargar()">
+  <div accionPagina class="flex flex-wrap gap-2">
+    <app-guia-juego />
+    <p-button
+      label="Vista manager"
+      icon="pi pi-desktop"
+      [outlined]="true"
+      routerLink="/jugar-sorteo"
+      pTooltip="Abre la pantalla del sorteo sin entrar a uno: escriba el número del sorteo y presione Enter"
+      tooltipPosition="bottom"
+    />
+    @if (puedeEditar()) {
+      <p-button label="Nuevo sorteo" icon="pi pi-plus" (onClick)="formularioAbierto.set(true)" />
+    }
+  </div>
+  <app-stats [stats]="stats()" />
+  <app-giveaway-list
+    [sorteos]="sorteos()"
+    [cargando]="cargando()"
+    [descargando]="descargando()"
+    [puedeEditar]="puedeEditar()"
+    (verInfo)="infoId.set($event)"
+    (editar)="edicionId.set($event)"
+    (descargar)="descargarReporte()"
+  />
+</app-pagina>
+
+<app-giveaway-form
+  [premios]="premios()"
+  [bases]="bases()"
+  [guardando]="guardando()"
+  [(abierto)]="formularioAbierto"
+  (crear)="crear($event)"
+/>
+
+<app-giveaway-info [sorteo]="sorteoInfo()" [puedeEditar]="puedeEditar()" (cerrar)="infoId.set(null)" (cambio)="recargar()" />
+
+<app-edit-sorteo-modal
+  [mostrar]="sorteoEdicion() !== null"
+  [sorteo]="sorteoEdicion()"
+  [cerrarConEscape]="true"
+  (closeModal)="edicionId.set(null)"
+  (sorteoActualizado)="alActualizar($event)"
+/>

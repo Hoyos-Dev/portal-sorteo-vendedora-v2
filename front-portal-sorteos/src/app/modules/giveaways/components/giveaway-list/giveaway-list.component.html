@@ -1,0 +1,101 @@
+<app-card titulo="Sorteos" descripcion="Use Jugar para iniciar un sorteo. Clic en el sorteo para ver sus ganadores">
+  <p-button
+    acciones
+    label="Descargar reporte"
+    icon="pi pi-file-excel"
+    severity="success"
+    [outlined]="true"
+    [loading]="descargando()"
+    [disabled]="!sorteos().length"
+    (onClick)="descargar.emit()"
+  />
+
+  <app-buscador class="mb-4" ayuda="Buscar por número, nombre o premio" [(texto)]="filtro" />
+
+  @if (cargando() && !sorteos().length) {
+    <div class="flex flex-col gap-3">
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="5.5rem" borderRadius="1rem" />
+      }
+    </div>
+  } @else {
+    <ul class="flex flex-col gap-3">
+      @for (sorteo of filtrados(); track sorteo.sorteo_id) {
+        <li
+          class="flex cursor-pointer items-center gap-4 rounded-2xl border border-gane-border bg-white px-5 py-4 transition hover:border-gane-blue-border hover:shadow-md"
+          (click)="verInfo.emit(sorteo.sorteo_id)"
+        >
+          <span
+            class="grid size-12 shrink-0 place-items-center rounded-2xl bg-gane-blue-soft text-lg font-bold text-gane-blue"
+            pTooltip="Número del sorteo"
+            tooltipPosition="top"
+          >
+            {{ sorteo.numero_evento ?? '-' }}
+          </span>
+
+          <div class="min-w-0 flex-1 text-left">
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Botón: con el teclado también se abren los ganadores -->
+              <button type="button" class="cursor-pointer truncate text-lg font-bold uppercase text-gray-900 hover:text-gane-blue">
+                {{ sorteo.nombre_sorteo }}
+              </button>
+              <p-tag [value]="estados[sorteo.estado_sorteo].label" [severity]="estados[sorteo.estado_sorteo].severity" [rounded]="true" />
+            </div>
+            <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
+              <span><i class="pi pi-gift mr-1.5 text-xs"></i>{{ sorteo.premio_a_sortear | premio }}</span>
+              <span><i class="pi pi-trophy mr-1.5 text-xs"></i>{{ sorteo.total_ganadores_actuales }} / {{ sorteo.maximo_ganadores ?? 'sin límite' }} ganadores</span>
+            </p>
+            @if (sorteo.maximo_ganadores) {
+              <div class="mt-2 h-1.5 w-full max-w-72 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+                <div class="h-full rounded-full bg-gane-blue" [style.width.%]="avance(sorteo)"></div>
+              </div>
+            }
+          </div>
+
+          <div class="flex shrink-0 items-center gap-3" (click)="$event.stopPropagation()">
+            @if (sorteo.estado_sorteo === 'activo') {
+              @if (puedeEditar()) {
+                <p-button
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [rounded]="true"
+                  [outlined]="true"
+                  pTooltip="Editar"
+                  tooltipPosition="top"
+                  ariaLabel="Editar sorteo"
+                  (onClick)="editar.emit(sorteo.sorteo_id)"
+                />
+              }
+              <!-- Enlace real: clic con la rueda o Ctrl + clic lo abre en otra pestaña -->
+              <a
+                class="grid size-12 place-items-center rounded-full bg-gane-yellow text-blue-950 shadow-sm transition hover:scale-105 hover:bg-yellow-300"
+                pTooltip="Jugar"
+                tooltipPosition="top"
+                [attr.aria-label]="'Jugar ' + sorteo.nombre_sorteo"
+                [routerLink]="['/jugar-sorteo', sorteo.sorteo_id]"
+              >
+                <i class="pi pi-play ml-0.5 text-lg"></i>
+              </a>
+            } @else {
+              <!-- Ya se jugó completo: los ganadores se abren con clic en el sorteo -->
+              <span
+                class="grid size-12 place-items-center rounded-full bg-gray-100 text-gray-400"
+                pTooltip="El sorteo ya finalizó"
+                tooltipPosition="left"
+                aria-label="El sorteo ya finalizó"
+              >
+                <i class="pi pi-check text-lg"></i>
+              </span>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li>
+          <app-vacio
+            [mensaje]="sorteos().length ? 'Ningún sorteo coincide con la búsqueda.' : 'No hay sorteos. Cree el primero con Nuevo sorteo.'"
+          />
+        </li>
+      }
+    </ul>
+  }
+</app-card>

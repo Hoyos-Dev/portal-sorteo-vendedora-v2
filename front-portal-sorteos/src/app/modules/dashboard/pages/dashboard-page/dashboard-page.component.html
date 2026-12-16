@@ -1,0 +1,44 @@
+<app-pagina [modulo]="modulo" [cargando]="cargando()" (actualizar)="recargar()">
+  <div class="flex flex-wrap items-center gap-4">
+    <p-selectbutton
+      [options]="periodos"
+      optionLabel="label"
+      optionValue="value"
+      ariaLabel="Periodo"
+      [allowEmpty]="false"
+      [(ngModel)]="dias"
+    />
+    <p-select
+      [options]="opcionesSorteo()"
+      optionLabel="label"
+      optionValue="value"
+      ariaLabel="Sorteo"
+      [filter]="opcionesSorteo().length > 10"
+      [style]="{ minWidth: '18rem' }"
+      [(ngModel)]="sorteoId"
+    />
+  </div>
+
+  <app-stats [stats]="stats()" />
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <app-avance-premios
+      titulo="Entrega de premios por sorteo"
+      descripcion="Primero los sorteos con más premios sin entregar"
+      [grupos]="porSorteo()"
+    />
+    <app-revisiones [ganadores]="ganadores()" [(elegida)]="revision" />
+    <app-avance-premios titulo="Entrega por tipo de premio" descripcion="Los bonos quedan entregados solos" [grupos]="porTipo()" />
+    <app-gestion-usuarios [usuarios]="gestion()" />
+  </div>
+
+  <app-trazabilidad [ganadores]="ganadores()" [cargando]="cargando()" [actualizar]="cargar" [(revision)]="revision" />
+
+  <app-excluidos
+    [excluidos]="excluidos()"
+    [cargando]="cargando()"
+    [actualizar]="cargar"
+    [guardando]="guardandoExcluidos()"
+    (cambiar)="cambiarExcluido($event)"
+  />
+</app-pagina>

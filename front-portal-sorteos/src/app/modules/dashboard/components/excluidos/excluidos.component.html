@@ -1,0 +1,67 @@
+<app-card titulo="Personas excluidas" descripcion="Encendido: no sale en ese sorteo. Apagado: vuelve a participar">
+  <p-button
+    acciones
+    label="Descargar excluidos"
+    icon="pi pi-file-excel"
+    severity="success"
+    [outlined]="true"
+    [disabled]="!filtrados().length"
+    (onClick)="descargar()"
+  />
+
+  <div class="flex flex-wrap items-center gap-4 mb-4">
+    <app-buscador ayuda="Buscar por cédula, nombre o sorteo" [(texto)]="texto" />
+    <p-selectbutton
+      [options]="opcionesEstado()"
+      optionLabel="label"
+      optionValue="value"
+      dataKey="value"
+      ariaLabel="Estado"
+      [allowEmpty]="false"
+      [(ngModel)]="filtro"
+    />
+  </div>
+
+  <p-table appTabla [value]="filtrados()" dataKey="excluido_id" [tableStyle]="{ 'min-width': '48rem' }">
+    <ng-template #header>
+      <tr>
+        <th>Documento</th>
+        <th>Nombre</th>
+        <th>Sorteo</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-e>
+      <tr>
+        <td class="font-semibold text-gray-800">{{ e.cedula }}</td>
+        <td>{{ e.nombre_completo }}</td>
+        <td>{{ e.nombre_sorteo }}</td>
+        <td class="whitespace-nowrap">{{ e.fecha_exclusion | fecha: true }}</td>
+        <td>
+          <span class="inline-flex items-center gap-3">
+            <p-toggleswitch
+              [ngModel]="e.esta_excluido"
+              [ariaLabel]="'Excluir a ' + e.nombre_completo + ' de ' + e.nombre_sorteo"
+              [disabled]="guardando().has(e.excluido_id)"
+              (ngModelChange)="cambiar.emit({ excluido: e, estaExcluido: $event })"
+            />
+            <!-- Ancho fijo: los interruptores quedan alineados -->
+            <span class="w-36 text-left"><p-tag [value]="estado(e)" [severity]="e.esta_excluido ? 'danger' : 'success'" /></span>
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5">
+          @if (cargando()) {
+            <p-skeleton height="8rem" />
+          } @else {
+            <app-vacio mensaje="No hay personas excluidas para mostrar." />
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</app-card>
