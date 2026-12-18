@@ -1,5 +1,5 @@
 -- Ganadores que faltan por recibir su premio (queries.py agrega el filtro por sorteo y el orden):
--- sin aprobar, o aprobados y sin pagar. Los físicos terminan al aprobarse y los bonos nacen pagados
+-- sin aprobar, o aprobados y sin pagar (monetarios y físicos). Los bonos nacen pagados
 SELECT
     g.ganador_id,
     g.sorteo_id,
@@ -15,4 +15,4 @@ FROM ganadores g
 JOIN participantes p ON p.participante_id = g.participante_id
 JOIN sorteos s ON s.sorteo_id = g.sorteo_id
 JOIN premios pr ON pr.premio_id = s.premio_id
-WHERE (g.estado_proceso = 'en_proceso' OR (g.estado_proceso = 'aprobado' AND pr.tipo_premio = 'monetario'))
+WHERE g.estado_proceso IN ('en_proceso', 'aprobado')

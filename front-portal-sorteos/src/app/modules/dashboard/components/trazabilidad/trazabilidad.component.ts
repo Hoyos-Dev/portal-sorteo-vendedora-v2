@@ -81,7 +81,7 @@ export class TrazabilidadComponent {
 
   protected pago(g: GanadorAuditoria): string {
     if (g.tipo_premio === 'bono') return 'Automático';
-    return g.tipo_premio === 'fisico' ? 'No aplica' : (g.usuario_pagador ?? SIN_DATO);
+    return g.usuario_pagador ?? SIN_DATO;
   }
 
   protected descargar(): void {

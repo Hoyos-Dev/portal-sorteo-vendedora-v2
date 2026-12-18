@@ -52,16 +52,13 @@ async def aprobar_ganador(
 async def pagar_ganador(
     ganador_id: int, datos: models.PagarGanadorRequest, usuario_id: int
 ) -> models.OperacionExitosaResponse:
-    """Paga un ganador aprobado. Los premios físicos no se pagan."""
+    """Paga un ganador aprobado. Los premios físicos también pasan por aquí: se entregan e imprimen su tirilla."""
     async with MySQLConnectionPool.get_connection() as conn, transaccion(conn):
         ganador = await _buscar_ganador(conn, ganador_id)
         if ganador['estado_proceso'] != EstadoGanador.APROBADO:
             raise ReglaNegocio(
                 f"El ganador debe estar 'aprobado' para ser pagado. Estado actual: '{ganador['estado_proceso']}'"
             )
-        if ganador['tipo_premio'] == Premio.FISICO:
-            raise ReglaNegocio("Los premios físicos no se pagan, solo se aprueban")
-
         await queries.pagar_ganador(conn, ganador_id, usuario_id, datos.metodo_pago, datos.numero_comprobante)
         await queries.registrar_historial(
             conn, ganador_id, EstadoGanador.APROBADO, EstadoGanador.PAGADO, usuario_id, datos.observaciones

@@ -26,5 +26,5 @@ async def aprobar_ganador(ganador_id: int, datos: models.AprobarGanadorRequest, 
 
 @router.post("/{ganador_id}/pagar", response_model=models.OperacionExitosaResponse, summary="Registrar un pago")
 async def pagar_ganador(ganador_id: int, datos: models.PagarGanadorRequest, usuario: UsuarioSesion):
-    """El ganador debe estar 'aprobado'; los premios físicos no se pagan."""
+    """El ganador debe estar 'aprobado'; aplica a premios monetarios y físicos."""
     return await service.pagar_ganador(ganador_id, datos, usuario.usuario_id)

@@ -1,13 +1,12 @@
 <app-pagina [modulo]="modulo" [cargando]="panel.cargando()" (actualizar)="panel.recargar()">
   <app-panel-ganadores
     #panel
-    descripcion="Premios monetarios. Los físicos se entregan al aprobarlos y los bonos quedan pagados solos"
+    descripcion="Premios monetarios y físicos. Los bonos quedan pagados solos"
     estadoInicial="aprobado"
     tituloPasos="Pagos"
     ayudaPasos="Busque al ganador y registre el pago"
     [pasos]="pasos"
     [accion]="accion"
-    [mostrar]="sePaga"
     [puedeGestionar]="porPagar"
     (gestionar)="ganador.set($event)"
   />
@@ -36,9 +35,14 @@
           <dd class="text-sm font-medium text-gray-800">{{ comprobante(g) }}</dd>
         </div>
       </dl>
-      <p class="flex items-center justify-between px-4 py-3 rounded-lg bg-gane-blue-soft">
-        <span class="text-sm font-semibold text-gray-700">Valor a pagar</span>
-        <span class="text-2xl font-bold text-primary">{{ g.valor_premio | pesos }}</span>
+      <p class="flex items-center justify-between gap-4 px-4 py-3 rounded-lg bg-gane-blue-soft">
+        @if (g.tipo_premio === 'fisico') {
+          <span class="text-sm font-semibold text-gray-700">Premio a entregar</span>
+          <span class="text-xl font-bold text-primary text-right">{{ premio(g) }}</span>
+        } @else {
+          <span class="text-sm font-semibold text-gray-700">Valor a pagar</span>
+          <span class="text-2xl font-bold text-primary">{{ g.valor_premio | pesos }}</span>
+        }
       </p>
     </div>
   }

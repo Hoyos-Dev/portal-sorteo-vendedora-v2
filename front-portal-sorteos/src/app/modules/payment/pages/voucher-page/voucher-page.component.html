@@ -28,15 +28,32 @@
         <tbody>
           <tr>
             <td>{{ g.nombre_sorteo }}</td>
-            <td>{{ g.valor_premio | pesos }}</td>
+            <td>{{ g.tipo_premio === 'fisico' ? premio(g) : (g.valor_premio | pesos) }}</td>
           </tr>
         </tbody>
       </table>
+      @if (g.tipo_premio === 'fisico') {
+        <!-- La persona los llena a mano en el papel -->
+        <div class="campo-escrito">
+          <div class="label">Dirección:</div>
+          <div class="linea-escrita"></div>
+        </div>
+        <div class="campo-escrito">
+          <div class="label">Teléfono:</div>
+          <div class="linea-escrita"></div>
+        </div>
+      }
       <div class="espacio-firma"></div>
       <div class="firma-section">
         <div class="firma-line"></div>
         <p class="firma-label">Firma</p>
       </div>
+      <p class="legal">
+        Para todos los productos y servicios podrá encontrar términos y condiciones en www.gane.com.co.
+        De acuerdo con lo previsto en la Ley 1581 de 2012, emito mi consentimiento previo, expreso e informado
+        para que RedColsa efectúe el tratamiento de mis datos personales de conformidad con el documento publicado
+        en la página web de Gane en la sección Empresa - Aviso de privacidad, el cual consulté, conocí, entendí y acepto.
+      </p>
     </div>
   } @else {
     <div class="loading">Cargando comprobante...</div>

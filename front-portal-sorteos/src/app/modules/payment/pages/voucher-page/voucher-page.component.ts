@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { GanadorResponse } from '../../../../core/models/ganador.model';
 import { GanadoresService } from '../../../../core/services/ganadores.service';
 import { mensajeError } from '../../../../core/utils/api-error.util';
+import { formatoPremio } from '../../../../core/utils/formato.util';
 import { PesosPipe } from '../../../../shared/pipes/formato.pipes';
 
 /** Comprobante de 58 mm: se imprime solo al cargar y cierra la ventana al terminar. */
@@ -35,6 +36,11 @@ export class VoucherPageComponent {
         },
         error: (error) => this.error.set(mensajeError(error, 'No se pudo cargar el comprobante.')),
       });
+  }
+
+  /** En los físicos la tirilla muestra el nombre del premio en vez del valor. */
+  protected premio(ganador: GanadorResponse): string {
+    return formatoPremio(ganador.premio_a_sortear);
   }
 
   protected cerrar(): void {

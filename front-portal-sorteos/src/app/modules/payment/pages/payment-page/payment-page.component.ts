@@ -6,6 +6,7 @@ import { MODULOS } from '../../../../core/constants/modulos.const';
 import { GanadorResponse } from '../../../../core/models/ganador.model';
 import { GanadoresService } from '../../../../core/services/ganadores.service';
 import { mensajeError } from '../../../../core/utils/api-error.util';
+import { formatoPremio } from '../../../../core/utils/formato.util';
 import { abrirComprobante } from '../../../../core/utils/comprobante.util';
 import { DatosGanadorComponent } from '../../../../shared/datos-ganador/datos-ganador.component';
 import { PaginaComponent } from '../../../../shared/pagina/pagina.component';
@@ -34,12 +35,12 @@ export class PaymentPageComponent {
     'Revise la información del pago y el valor a pagar.',
     'Haga clic en «Pagar» para registrar el pago e imprimir el comprobante.',
   ];
-  /** Los premios físicos terminan en la aprobación: no se pagan. */
-  protected readonly sePaga = (ganador: GanadorResponse) => ganador.tipo_premio !== 'fisico';
-  protected readonly porPagar = (ganador: GanadorResponse) => ganador.estado_proceso === 'aprobado' && this.sePaga(ganador);
+  protected readonly porPagar = (ganador: GanadorResponse) => ganador.estado_proceso === 'aprobado';
 
   protected readonly pagando = signal(false);
   protected readonly ganador = signal<GanadorResponse | null>(null);
+
+  protected readonly premio = (ganador: GanadorResponse) => formatoPremio(ganador.premio_a_sortear);
 
   protected comprobante(ganador: GanadorResponse): string {
     return `CT${ganador.cedula}`;

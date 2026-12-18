@@ -276,3 +276,40 @@
     text-transform: uppercase;
   }
 }
+
+/* Premios físicos: dirección y teléfono se llenan a mano */
+.campo-escrito {
+  margin-top: 25px;
+}
+
+.linea-escrita {
+  height: 30px;
+  border-bottom: 2px solid #000;
+}
+
+@media print {
+  .campo-escrito {
+    margin-top: 10px;
+  }
+
+  .linea-escrita {
+    height: 18px;
+    border-bottom: 1px solid #000;
+  }
+}
+
+/* Texto legal bajo la firma (monetarios y físicos) */
+.legal {
+  margin: 20px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: justify;
+  color: #000;
+}
+
+@media print {
+  .legal {
+    margin-top: 8px;
+    font-size: 8px;
+  }
+}

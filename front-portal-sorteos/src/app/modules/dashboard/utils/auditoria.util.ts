@@ -2,7 +2,7 @@ import { TIPOS_PREMIO } from '../../../core/constants/premio.const';
 import { GanadorResponse } from '../../../core/models/ganador.model';
 import { valorDelPremio } from '../../../core/utils/formato.util';
 
-/** En qué va el premio. Los físicos se entregan al aprobarlos: no pasan por pago. */
+/** En qué va el premio. Monetarios y físicos pasan por aprobación y pago. */
 export type Situacion = 'por_aprobar' | 'por_pagar' | 'entregado';
 export type Revision = 'mismo_usuario' | 'gano_varias' | 'demorado';
 
@@ -33,7 +33,7 @@ export interface GestionUsuario {
 
 function situacionDe(g: GanadorResponse): Situacion {
   if (g.estado_proceso === 'en_proceso') return 'por_aprobar';
-  return g.estado_proceso === 'aprobado' && g.tipo_premio !== 'fisico' ? 'por_pagar' : 'entregado';
+  return g.estado_proceso === 'aprobado' ? 'por_pagar' : 'entregado';
 }
 
 /** Agrega a cada ganador su situación, el dinero y los motivos para revisarlo. Recibe todos los ganadores. */
