@@ -75,12 +75,16 @@ $cursor-punto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 5vh 3vw 4vh;
-  // Más clara para que se vea el fondo; la sombra del texto mantiene la lectura
-  background: rgba(10, 16, 40, 0.72);
-  color: #ffffff;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  // Arriba deja libre el logo; a los lados, los gatos de las esquinas
+  padding: 13vh 3vw 4vh;
+  // Fondo propio del listado: ancho en la principal (1536 x 768) y 4:3 en las laterales (1024 x 768)
+  background: #bfe9fb url('/assets/images/images-portal/sorteo-bg-pendientes.png') center / cover no-repeat;
+  color: #0d2357; // el fondo es claro: letra azul oscuro
   font-family: 'Poppins', sans-serif;
+
+  @media (max-aspect-ratio: 5/3) {
+    background-image: url('/assets/images/images-portal/sorteo-bg-pendientes-4x3.png');
+  }
 }
 
 .creditos-encabezado {
@@ -90,7 +94,6 @@ $cursor-punto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 .creditos-etiqueta {
   margin: 0;
-  color: #ffffff; // el amarillo no se veía bien en las pantallas
   font-size: clamp(0.8rem, 1.1vw, 1.1rem);
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -115,14 +118,14 @@ $cursor-punto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 // Misma grilla en la cabecera y en las filas: las columnas quedan alineadas
 .creditos-fila {
   display: grid;
-  grid-template-columns: 14rem 1fr 22rem; // documento, nombre, premio
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.3fr); // documento, nombre, premio
   gap: 2rem;
-  width: min(110rem, 94vw);
+  width: min(110rem, 72vw);
   padding: 0.7em 1.5em;
   font-size: clamp(1rem, 1.7vw, 1.7rem);
   font-weight: 600;
   text-transform: uppercase;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(13, 35, 87, 0.18);
 
   span:last-child {
     text-align: right;
@@ -130,17 +133,16 @@ $cursor-punto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 }
 
 .creditos-cabecera {
-  color: #ffffff; // el amarillo no se veía bien en las pantallas
   font-size: clamp(0.8rem, 1.2vw, 1.2rem);
   font-weight: 700;
   letter-spacing: 0.12em;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid rgba(13, 35, 87, 0.45);
 }
 
 .creditos-ventana {
   flex: 1;
   min-height: 0;
-  width: min(110rem, 94vw);
+  width: min(110rem, 72vw); // entre los gatos de las esquinas
   // Se mueve con la rueda del mouse, sin barra a la vista
   overflow-y: auto;
   scrollbar-width: none;
